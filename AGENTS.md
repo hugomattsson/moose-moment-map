@@ -35,3 +35,4 @@ use the editor.
 - Keep recent sightings in TanStack Query and invalidate through a cleaned-up, debounced realtime subscription; expiry is derived from timestamps.
 - Keep installability manifest-only without service workers because offline use is not required.
 - Keep reporting as a placeholder until its flow is requested; never seed fabricated wildlife sightings.
+- Share attributed wildlife context figures and source links through WildlifeStats so About and onboarding stay consistent.

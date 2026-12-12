@@ -348,3 +348,43 @@ h1, h2, h3 { font-family: var(--font-display); }
   .about-page { padding: 22px 23px 40px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+
+/* Shared, attributed context figures for About and onboarding. */
+.wildlife-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; text-align: left; }
+.wildlife-stat { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 22px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.wildlife-stat dt { order: 1; font-size: 12px; line-height: 1.6; font-weight: 600; }
+.wildlife-stat dd { margin: 0; }
+.wildlife-stat .wildlife-stat-value { order: 0; font-family: var(--font-display); font-size: 36px; font-weight: 750; line-height: 1.2; letter-spacing: -1.2px; color: var(--primary); margin-bottom: 9px; }
+.wildlife-stat .wildlife-stat-detail { order: 2; color: var(--muted-foreground); font-size: 11px; line-height: 1.6; margin-top: 3px; }
+.wildlife-stat .wildlife-stat-source { order: 3; color: var(--muted-foreground); font-size: 10px; line-height: 1.6; padding-top: 12px; margin-top: auto; }
+.about-page section.why-moose-section { display: block; }
+.about-page .why-moose-section h2 { font-size: 24px; margin-bottom: 22px; }
+.about-page section p.why-moose-copy { margin-top: 24px; font-size: 14px; }
+.welcome-stats { width: 100%; max-width: 1060px; margin-top: 32px; }
+.wildlife-stats-compact { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.wildlife-stats-compact .wildlife-stat { padding: 18px 16px; border: 0; border-radius: 0; background: transparent; }
+.wildlife-stats-compact .wildlife-stat + .wildlife-stat { border-left: 1px solid var(--border); }
+.wildlife-stats-compact .wildlife-stat-value { font-size: clamp(23px, 2.5vw, 30px); letter-spacing: -1px; white-space: nowrap; }
+.wildlife-stats-compact dt { font-size: 11px; }
+.wildlife-stats-compact .wildlife-stat-source { font-size: 9px; padding-top: 9px; }
+.wildlife-sources { margin-top: 32px; padding-top: 23px; border-top: 1px solid var(--border); width: 100%; text-align: left; }
+.wildlife-sources h2 { font-size: 13px; margin-bottom: 10px; }
+.wildlife-sources ul { list-style: none; padding: 0; margin: 0; }
+.wildlife-sources a { display: inline-block; padding: 8px 0; color: var(--muted-foreground); font-size: 11px; line-height: 1.6; text-decoration: underline; text-underline-offset: 3px; }
+.wildlife-sources a:hover { color: var(--primary); }
+.welcome-page .wildlife-sources { max-width: 890px; margin-top: 30px; }
+@media (max-width: 1000px) { .wildlife-stats-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); } .wildlife-stats-compact .wildlife-stat:nth-child(4) { border-left: 0; } .wildlife-stats-compact .wildlife-stat:nth-child(n+4) { border-top: 1px solid var(--border); } }
+@media (max-width: 600px) {
+  .wildlife-stats { gap: 10px; }
+  .wildlife-stat { padding: 16px; }
+  .wildlife-stat .wildlife-stat-value { font-size: 29px; }
+  .wildlife-stats-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+  .wildlife-stats-compact .wildlife-stat { padding: 15px 13px; }
+  .wildlife-stats-compact .wildlife-stat:nth-child(odd) { border-left: 0; }
+  .wildlife-stats-compact .wildlife-stat:nth-child(even) { border-left: 1px solid var(--border); }
+  .wildlife-stats-compact .wildlife-stat:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .wildlife-stats-compact .wildlife-stat:last-child { grid-column: 1 / -1; }
+  .wildlife-stats-compact .wildlife-stat-value { font-size: 26px; }
+  .wildlife-stat:last-child { grid-column: 1 / -1; }
+  .welcome-stats { margin-top: 25px; }
+}
