@@ -38,9 +38,7 @@ interface CachedAnalysis {
   inference_ms: number;
 }
 
-const DEFAULT_API =
-  (import.meta.env['VITE_DETECTOR_API_URL'] as string | undefined)?.replace(/\/$/, '') ||
-  'https://detector-production-473cc3a2.up.railway.app';
+const apiBase = 'https://detector-production-473cc3a2.up.railway.app';
 
 function ptsToSvg(pts: [number, number][]): string {
   return pts.map(([x, y]) => `${(x * 1000).toFixed(1)},${(y * 1000).toFixed(1)}`).join(' ');
@@ -53,7 +51,6 @@ function zoneColor(zone: ZoneStatus): string {
 }
 
 export default function Detector() {
-  const [apiBase, setApiBase] = useState<string>(DEFAULT_API);
   const [mode, setMode] = useState<Mode>('cameras');
   const [samples, setSamples] = useState<SampleCamera[]>([]);
   const [selectedSample, setSelectedSample] = useState<SampleCamera | null>(null);
@@ -1174,7 +1171,8 @@ export default function Detector() {
                   <input
                     type="text"
                     value={apiBase}
-                    onChange={(e) => setApiBase(e.target.value.replace(/\/$/, ''))}
+                    readOnly
+                    aria-label="Detector API URL"
                     className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-[11px] text-foreground"
                   />
                   <button
