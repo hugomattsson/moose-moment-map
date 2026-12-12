@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, Camera, Radio, RefreshCw, Send, Sliders, Upload, Video, VideoOff } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 type ZoneStatus = 'ON_ROAD' | 'IN_BUFFER' | 'CLEAR';
 type Mode = 'cameras' | 'upload' | 'webcam';
@@ -111,23 +111,23 @@ export default function Detector() {
   const statusMeta = useMemo(() => {
     if (status === 'ON_ROAD') {
       return {
-        label: 'CRITICAL — MOOSE ON ROAD',
-        short: 'ON ROAD',
+        label: 'Moose on road',
+        short: 'On road',
         color: '#dc2626',
         badgeClass: 'bg-red-50 text-red-700 border-red-200',
       };
     }
     if (status === 'IN_BUFFER') {
       return {
-        label: `WALL BREACHED — WITHIN ${bufferM.toFixed(1)}m`,
-        short: `IN ${bufferM.toFixed(1)}m`,
+        label: `Within ${bufferM.toFixed(1)} m of road`,
+        short: `Within ${bufferM.toFixed(1)} m`,
         color: '#d97706',
         badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
       };
     }
     return {
-      label: 'INVISIBLE WALL CLEAR',
-      short: 'CLEAR',
+      label: 'Clear',
+      short: 'Clear',
       color: '#15803d',
       badgeClass: 'bg-secondary text-primary border-border',
     };
@@ -140,9 +140,9 @@ export default function Detector() {
 
   const zoneText = useCallback(
     (z: ZoneStatus) => {
-      if (z === 'ON_ROAD') return 'ON ROAD';
-      if (z === 'IN_BUFFER') return `IN ${bufferM.toFixed(1)}m`;
-      return 'FOREST';
+      if (z === 'ON_ROAD') return 'On road';
+      if (z === 'IN_BUFFER') return `Within ${bufferM.toFixed(1)} m`;
+      return 'Forest';
     },
     [bufferM]
   );
@@ -571,113 +571,43 @@ export default function Detector() {
 
   return (
     <main className="min-h-[calc(100dvh-88px)] bg-background text-foreground">
-      <div className="mx-auto max-w-[1260px] px-5 py-7 md:px-9">
-        {/* Back link & Page Heading matching Cameras / About */}
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+      <div className="mx-auto max-w-[1260px] px-5 py-6 md:px-9">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <Link to="/" className="back-link mb-3 inline-flex">
+            <Link to="/" className="back-link mb-2 inline-flex">
               <ArrowLeft size={16} /> Back to live map
             </Link>
-            <div className="eyebrow mt-1">
-              <span className="status-dot" /> MEGADETECTOR V6 · INVISIBLE MOOSE WALL
-            </div>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">
-              Road-corridor wildlife detector.
-            </h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              Stationary roadside cameras with a saved perspective road corridor and {bufferM.toFixed(1)} m invisible buffer.
-            </p>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">Detector</h1>
           </div>
 
-          <div
-            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold tracking-wide shadow-xs ${statusMeta.badgeClass}`}
+          <span
+            className={`inline-flex items-center rounded-full border px-3.5 py-1.5 text-xs font-semibold ${statusMeta.badgeClass}`}
           >
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: statusMeta.color }} />
             {statusMeta.label}
-          </div>
+          </span>
         </div>
 
-        {/* Mode Tabs */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-          <div className="inline-flex items-center gap-1 rounded-xl border border-border bg-secondary/70 p-1">
-            {(
-              [
-                ['cameras', 'Field Cameras', Camera],
-                ['upload', 'Upload Photo', Upload],
-                ['webcam', 'Live Webcam', Video],
-              ] as const
-            ).map(([key, label, Icon]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => {
-                  if (mode === 'webcam' && key !== 'webcam') stopWebcam();
-                  setMode(key);
-                  setErrorMsg('');
-                  if (key === 'cameras' && selectedSample) {
-                    setImageUrl(`${apiBase}${selectedSample.image_url}`);
-                  }
-                }}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
-                  mode === key
-                    ? 'bg-card text-primary shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {/* Camera / Upload / Webcam actions */}
-          <div className="flex flex-wrap items-center gap-2">
-            {mode === 'cameras' && (
-              <>
-                <div className="flex flex-wrap gap-1.5">
-                  {samples.map((s) => (
-                    <button
-                      key={s.name}
-                      type="button"
-                      onClick={() => selectSample(s)}
-                      className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                        selectedSample?.name === s.name
-                          ? 'border-primary bg-primary text-primary-foreground'
-                          : 'border-border bg-card text-foreground hover:bg-secondary'
-                      }`}
-                    >
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {mode === 'cameras' &&
+              samples.map((s) => (
                 <button
+                  key={s.name}
                   type="button"
-                  onClick={() => {
-                    setEditRoad((v) => !v);
-                    setTracing(false);
-                    setTracePts([]);
-                  }}
+                  onClick={() => selectSample(s)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                    editRoad
-                      ? 'border-amber-400 bg-amber-50 text-amber-900'
+                    selectedSample?.name === s.name
+                      ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border bg-card text-foreground hover:bg-secondary'
                   }`}
                 >
-                  {editRoad ? 'Done Editing' : 'Edit Road Zone'}
+                  {s.label}
                 </button>
-                <button
-                  type="button"
-                  onClick={handleResetPreset}
-                  className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
-                >
-                  Reset
-                </button>
-              </>
-            )}
+              ))}
 
             {mode === 'upload' && (
               <>
-                <label className="cursor-pointer rounded-lg border border-primary bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground transition hover:opacity-95">
+                <label className="cursor-pointer rounded-lg border border-primary bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground transition hover:opacity-95">
                   <input
                     type="file"
                     accept="image/*"
@@ -690,51 +620,87 @@ export default function Detector() {
                       analyzeUploadedFile(f, null);
                     }}
                   />
-                  Choose Trail-Cam Photo
+                  Choose photo
                 </label>
-                {uploadedFile && (
-                  <>
-                    <span className="text-xs text-muted-foreground">{uploadedFile.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => setEditRoad((v) => !v)}
-                      className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary"
-                    >
-                      {editRoad ? 'Done Editing' : 'Edit Road Zone'}
-                    </button>
-                  </>
-                )}
+                {uploadedFile && <span className="text-xs text-muted-foreground">{uploadedFile.name}</span>}
               </>
             )}
 
-            {mode === 'webcam' && (
-              <>
-                {!webcamActive ? (
-                  <button
-                    type="button"
-                    onClick={startWebcam}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground"
-                  >
-                    <Video className="h-3.5 w-3.5" /> Start Live Webcam
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={stopWebcam}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-semibold text-red-700"
-                  >
-                    <VideoOff className="h-3.5 w-3.5" /> Stop Webcam
-                  </button>
-                )}
+            {mode === 'webcam' &&
+              (!webcamActive ? (
                 <button
                   type="button"
-                  onClick={() => setEditRoad((v) => !v)}
-                  className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary"
+                  onClick={startWebcam}
+                  className="rounded-lg bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground"
                 >
-                  {editRoad ? 'Done Editing' : 'Edit Road Zone'}
+                  Start webcam
                 </button>
-                <span className="text-xs text-muted-foreground">Fast MDV6-yolov10n</span>
-              </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={stopWebcam}
+                  className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-medium text-red-700"
+                >
+                  Stop webcam
+                </button>
+              ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-0.5 rounded-lg border border-border bg-secondary/70 p-0.5">
+              {(
+                [
+                  ['cameras', 'Cameras'],
+                  ['upload', 'Upload'],
+                  ['webcam', 'Webcam'],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    if (mode === 'webcam' && key !== 'webcam') stopWebcam();
+                    setMode(key);
+                    setErrorMsg('');
+                    if (key === 'cameras' && selectedSample) {
+                      setImageUrl(`${apiBase}${selectedSample.image_url}`);
+                    }
+                  }}
+                  className={`rounded-md px-3 py-1 text-xs font-medium transition ${
+                    mode === key
+                      ? 'bg-card text-primary shadow-xs'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setEditRoad((v) => !v);
+                setTracing(false);
+                setTracePts([]);
+              }}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                editRoad
+                  ? 'border-amber-400 bg-amber-50 text-amber-900'
+                  : 'border-border bg-card text-foreground hover:bg-secondary'
+              }`}
+            >
+              {editRoad ? 'Done editing' : 'Edit road'}
+            </button>
+
+            {mode === 'cameras' && editRoad && (
+              <button
+                type="button"
+                onClick={handleResetPreset}
+                className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+              >
+                Reset
+              </button>
             )}
           </div>
         </div>
@@ -973,73 +939,44 @@ export default function Detector() {
                 return (
                   <div
                     key={d.track_id}
-                    className="pointer-events-none absolute -translate-y-[115%] whitespace-nowrap rounded-full border bg-card/95 px-2.5 py-0.5 text-[11px] font-semibold shadow-sm backdrop-blur"
+                    className="pointer-events-none absolute -translate-y-[115%] whitespace-nowrap rounded-md border bg-card/95 px-2 py-0.5 text-[11px] font-semibold shadow-xs"
                     style={{
                       left: `${d.bbox[0] * 100}%`,
                       top: `${Math.max(3, d.bbox[1] * 100)}%`,
                       borderColor: col,
                     }}
                   >
-                    <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: col }} />
                     <span className="capitalize text-foreground">{d.class_name}</span>{' '}
-                    <span className="text-muted-foreground">{Math.round(d.confidence * 100)}%</span>{' '}
-                    <span className="ml-1 font-bold" style={{ color: col }}>
-                      {zoneText(d.zone)}
-                    </span>
+                    <span className="text-muted-foreground">{Math.round(d.confidence * 100)}%</span>
                   </div>
                 );
               })}
 
               {loading && (
-                <div className="absolute bottom-3 right-3 rounded-full border border-border bg-card/95 px-3 py-1 text-xs font-medium text-foreground shadow-sm">
-                  Running MegaDetector V6…
+                <div className="absolute bottom-3 right-3 rounded-lg border border-border bg-card/95 px-3 py-1 text-xs text-foreground shadow-xs">
+                  Detecting…
                 </div>
               )}
             </div>
 
-            {/* KPI Strip */}
-            <div className="mt-3.5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-xl border border-border bg-card px-4 py-3">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Corridor State
-                </div>
-                <div className="mt-1 font-display text-lg font-bold" style={{ color: statusMeta.color }}>
-                  {statusMeta.short}
-                </div>
-              </div>
-              <div className="rounded-xl border border-border bg-card px-4 py-3">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Animals
-                </div>
-                <div className="mt-1 font-display text-lg font-bold text-foreground">{detections.length}</div>
-              </div>
-              <div className="rounded-xl border border-border bg-card px-4 py-3">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Peak Confidence
-                </div>
-                <div className="mt-1 font-display text-lg font-bold text-foreground">{peakConf}</div>
-              </div>
-              <div className="rounded-xl border border-border bg-card px-4 py-3">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Inference
-                </div>
-                <div className="mt-1 font-display text-lg font-bold text-foreground">
-                  {inferenceMs != null ? `${Math.round(inferenceMs)} ms` : '—'}
-                </div>
-              </div>
+            {/* Quiet single-line summary */}
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+              <span>
+                {detections.length === 0
+                  ? 'No animals detected'
+                  : `${detections.length} ${detections.length === 1 ? 'animal' : 'animals'} detected (${peakConf} confidence)`}
+              </span>
+              <span>{inferenceMs != null ? `${Math.round(inferenceMs)} ms` : ''}</span>
             </div>
           </div>
 
-          {/* Right Inspector */}
-          <aside className="flex flex-col gap-4">
-            {/* Buffer Controls */}
-            <div className="rounded-2xl border border-border bg-card p-4">
+          {/* Single clean right-hand panel */}
+          <aside className="divide-y divide-border rounded-2xl border border-border bg-card">
+            <div className="p-4">
               <div className="mb-3 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary">
-                  <Sliders className="h-3.5 w-3.5" /> Invisible Wall Buffer
-                </span>
+                <h2 className="text-sm font-semibold text-foreground">Wall buffer</h2>
                 {saveState && (
-                  <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-semibold text-primary">
+                  <span className="text-[11px] text-muted-foreground">
                     {saveState === 'saving' ? 'Saving…' : 'Saved'}
                   </span>
                 )}
@@ -1048,7 +985,7 @@ export default function Detector() {
               <div className="mb-3">
                 <div className="mb-1 flex justify-between text-xs text-muted-foreground">
                   <span>Buffer from road</span>
-                  <span className="font-semibold text-foreground">{bufferM.toFixed(1)} m</span>
+                  <span className="font-medium text-foreground">{bufferM.toFixed(1)} m</span>
                 </div>
                 <input
                   type="range"
@@ -1070,7 +1007,7 @@ export default function Detector() {
               <div>
                 <div className="mb-1 flex justify-between text-xs text-muted-foreground">
                   <span>Road width scale</span>
-                  <span className="font-semibold text-foreground">{roadWidthM.toFixed(1)} m</span>
+                  <span className="font-medium text-foreground">{roadWidthM.toFixed(1)} m</span>
                 </div>
                 <input
                   type="range"
@@ -1090,17 +1027,14 @@ export default function Detector() {
               </div>
             </div>
 
-            {/* MegaDetector Settings */}
-            <div className="rounded-2xl border border-border bg-card p-4">
-              <div className="mb-3 text-[11px] font-bold uppercase tracking-wider text-primary">
-                MegaDetector V6
-              </div>
+            <div className="p-4">
+              <h2 className="mb-3 text-sm font-semibold text-foreground">Model</h2>
 
               <div className="mb-3 grid grid-cols-2 gap-2">
                 {[
-                  ['MDV6b-yolov9c.pt', 'Accurate', 'YOLOv9c'],
-                  ['MDV6-yolov10n.pt', 'Fast', 'YOLOv10n'],
-                ].map(([val, title, sub]) => val ? (
+                  ['MDV6b-yolov9c.pt', 'Accurate'],
+                  ['MDV6-yolov10n.pt', 'Fast'],
+                ].map(([val, title]) => (
                   <button
                     key={val}
                     type="button"
@@ -1112,22 +1046,21 @@ export default function Detector() {
                         analyzeUploadedFile(uploadedFile, roadPolygon, { model: val });
                       }
                     }}
-                    className={`rounded-xl border px-2.5 py-2 text-center transition ${
+                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                       model === val
                         ? 'border-primary bg-secondary text-primary'
                         : 'border-border bg-background text-muted-foreground hover:text-foreground'
                     }`}
                   >
-                    <div className="text-xs font-semibold">{title}</div>
-                    <div className="text-[10px] opacity-75">{sub}</div>
+                    {title}
                   </button>
-                ) : null)}
+                ))}
               </div>
 
               <div className="mb-3">
                 <div className="mb-1 flex justify-between text-xs text-muted-foreground">
                   <span>Confidence</span>
-                  <span className="font-semibold text-foreground">{Math.round(conf * 100)}%</span>
+                  <span className="font-medium text-foreground">{Math.round(conf * 100)}%</span>
                 </div>
                 <input
                   type="range"
@@ -1146,8 +1079,8 @@ export default function Detector() {
 
               <div className="mb-3">
                 <div className="mb-1 flex justify-between text-xs text-muted-foreground">
-                  <span>Min size filter</span>
-                  <span className="font-semibold text-foreground">{minHeightPct}%</span>
+                  <span>Min size</span>
+                  <span className="font-medium text-foreground">{minHeightPct}%</span>
                 </div>
                 <input
                   type="range"
@@ -1178,17 +1111,14 @@ export default function Detector() {
                     }
                   }}
                 />
-                Also detect people
+                Include people
               </label>
             </div>
 
-            {/* Detections List */}
-            <div className="rounded-2xl border border-border bg-card p-4">
-              <div className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-primary">
-                Detections ({detections.length})
-              </div>
+            <div className="p-4">
+              <h2 className="mb-2.5 text-sm font-semibold text-foreground">Detections</h2>
               {detections.length === 0 ? (
-                <div className="text-xs text-muted-foreground">No wildlife above {Math.round(conf * 100)}%.</div>
+                <p className="text-xs text-muted-foreground">None above {Math.round(conf * 100)}%</p>
               ) : (
                 <div className="flex flex-col gap-2">
                   {detections.map((d) => {
@@ -1196,23 +1126,19 @@ export default function Detector() {
                     return (
                       <div
                         key={d.track_id}
-                        className="flex items-center justify-between rounded-xl border border-border bg-background px-3 py-2"
+                        className="flex items-center justify-between rounded-lg border border-border bg-background px-3 py-2"
                       >
                         <div>
-                          <div className="text-xs font-semibold capitalize text-foreground">
-                            {d.class_name}{' '}
-                            <span className="text-muted-foreground">
-                              {Math.round(d.confidence * 100)}%
-                            </span>
+                          <div className="text-xs font-medium capitalize text-foreground">
+                            {d.class_name} {Math.round(d.confidence * 100)}%
                           </div>
                           <div className="text-[11px] text-muted-foreground">
-                            Height {d.height_pct}% · Foot ({Math.round(d.footpoint[0] * 100)}%,{' '}
-                            {Math.round(d.footpoint[1] * 100)}%)
+                            Height {d.height_pct}%
                           </div>
                         </div>
                         <span
-                          className="rounded-full border px-2 py-0.5 text-[10px] font-bold"
-                          style={{ color: col, borderColor: `${col}44`, backgroundColor: `${col}15` }}
+                          className="rounded-md border px-2 py-0.5 text-[11px] font-medium"
+                          style={{ color: col, borderColor: `${col}44`, backgroundColor: `${col}12` }}
                         >
                           {zoneText(d.zone)}
                         </span>
@@ -1223,14 +1149,11 @@ export default function Detector() {
               )}
             </div>
 
-            {/* Live Map Bridge + Backend URL */}
-            <div className="rounded-2xl border border-border bg-card p-4">
-              <div className="mb-2.5 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary">
-                <Radio className="h-3.5 w-3.5" /> Live Map Bridge
-              </div>
+            <div className="p-4">
+              <h2 className="mb-2.5 text-sm font-semibold text-foreground">Send to live map</h2>
               <input
                 type="password"
-                placeholder="Camera ingest token (from /cameras)"
+                placeholder="Camera ingest token"
                 value={ingestToken}
                 onChange={(e) => setIngestToken(e.target.value)}
                 className="mb-2 w-full rounded-lg border border-border bg-background px-2.5 py-2 text-xs text-foreground placeholder:text-muted-foreground"
@@ -1239,31 +1162,30 @@ export default function Detector() {
                 type="button"
                 disabled={sendingToMap || status === 'CLEAR'}
                 onClick={sendBreachToLiveMap}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition hover:opacity-95 disabled:opacity-40"
+                className="w-full rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition hover:opacity-95 disabled:opacity-40"
               >
-                <Send className="h-3.5 w-3.5" />
-                {sendingToMap ? 'Sending…' : 'Push Breach to Live Map'}
+                {sendingToMap ? 'Sending…' : 'Send alert to map'}
               </button>
-              {ingestMsg && <div className="mt-2 text-[11px] text-muted-foreground">{ingestMsg}</div>}
+              {ingestMsg && <p className="mt-2 text-[11px] text-muted-foreground">{ingestMsg}</p>}
 
-              <div className="mt-3 border-t border-border pt-3">
-                <div className="mb-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  <span>Detector API</span>
+              <details className="mt-3 pt-2 text-xs text-muted-foreground">
+                <summary className="cursor-pointer select-none hover:text-foreground">API settings</summary>
+                <div className="mt-2 flex gap-1.5">
+                  <input
+                    type="text"
+                    value={apiBase}
+                    onChange={(e) => setApiBase(e.target.value.replace(/\/$/, ''))}
+                    className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 font-mono text-[11px] text-foreground"
+                  />
                   <button
                     type="button"
                     onClick={loadSamples}
-                    className="inline-flex items-center gap-1 text-primary hover:underline"
+                    className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground hover:bg-secondary"
                   >
-                    <RefreshCw className="h-3 w-3" /> Reload
+                    Reload
                   </button>
                 </div>
-                <input
-                  type="text"
-                  value={apiBase}
-                  onChange={(e) => setApiBase(e.target.value.replace(/\/$/, ''))}
-                  className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 font-mono text-[11px] text-foreground"
-                />
-              </div>
+              </details>
             </div>
           </aside>
         </div>
