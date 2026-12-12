@@ -34,5 +34,8 @@ use the editor.
 - Read public sightings with a publishable-key server function and explicit safe projections; never expose camera ingest tokens.
 - Keep recent sightings in TanStack Query and invalidate through a cleaned-up, debounced realtime subscription; expiry is derived from timestamps.
 - Keep installability manifest-only without service workers because offline use is not required.
-- Keep reporting as a placeholder until its flow is requested; never seed fabricated wildlife sightings.
+- Never seed fabricated wildlife sightings. Report writes require a verified Cloud session and validated server input; trust and ownership are server-controlled.
 - Share attributed wildlife context figures and source links through WildlifeStats so About and onboarding stay consistent.
+
+- Keep report capture and direction rules in report-capture; canvas-export photos before Cloud upload to remove metadata and bound dimensions.
+- Gate every report action on safe-stop/passenger confirmation; capture permissions only from a safe user gesture.

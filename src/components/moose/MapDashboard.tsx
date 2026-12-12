@@ -7,7 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { isVisibleReport, reportsOptions, SIX_HOURS_MS } from '@/lib/reports';
 import { MooseMark } from './Brand';
 
-export default function MapDashboard() {
+export default function MapDashboard({ center = null, reported = false }: { center?: [number, number] | null; reported?: boolean }) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const position = useRef<L.CircleMarker | null>(null);
@@ -52,6 +52,7 @@ export default function MapDashboard() {
       .subscribe(status => { setLive(status === 'SUBSCRIBED'); if (status === 'SUBSCRIBED') refresh(); });
     return () => { clearTimeout(timer); void supabase.removeChannel(channel); };
   }, [queryClient]);
+  useEffect(() => { if (center) map.current?.setView(center, 15); }, [center?.[0], center?.[1]]);
   function locate() {
     if (!navigator.geolocation) { setLocationMessage('Location is not supported by this browser. You can still explore the map.'); return; }
     setLocationMessage('Finding your location…');
@@ -76,6 +77,7 @@ export default function MapDashboard() {
     <section className="map-panel" aria-label="Live moose sightings map">
       <div ref={container} className="leaflet-map" data-testid="live-map"/>
       <div className="map-top-card"><span className="map-top-icon"><Leaf size={20}/></span><div><strong>A clearer road ahead</strong><span>Community-powered wildlife awareness</span></div><span className="map-region">SWEDEN</span></div>
+      {reported && <div className="report-confirmation" role="status"><ShieldCheck size={20}/><span>Thanks! Drivers nearby are being alerted now<small>Your sighting is on the live map.</small></span></div>}
       <div className="map-controls"><button aria-label="Reset map orientation" onClick={() => map.current?.setView([59.37, 18.03], 10)}><Compass size={23}/><small>N</small></button><div className="zoom-controls"><button aria-label="Zoom in" onClick={() => map.current?.zoomIn()}><Plus size={22}/></button><button aria-label="Zoom out" onClick={() => map.current?.zoomOut()}><Minus size={22}/></button></div><button aria-label="Find my location" onClick={locate}><Crosshair size={23}/></button></div>
       <div className="map-legend"><span><i className="legend-sighting"/> Moose sighting</span><span><i className="legend-location"/> Your location</span></div>
       <div className="map-bottom"><div className="map-safety"><TriangleAlert size={17}/><span>Wildlife doesn’t follow road rules. <strong>Stay aware.</strong></span></div><Link to="/report" className="report-button"><MooseMark/><span>Report moose<small>Help someone on the road ahead</small></span><Plus size={23}/></Link><span className="report-reminder"><ShieldCheck size={13}/> Only report when safely stopped</span></div>

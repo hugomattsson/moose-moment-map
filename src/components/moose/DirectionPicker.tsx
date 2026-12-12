@@ -1,0 +1,4 @@
+import { directions } from '@/lib/report-capture';
+export function DirectionPicker({ value, onChange, prefix, skip = 'Skip direction' }: { value: number | null; onChange: (n: number | null) => void; prefix: string; skip?: string }) {
+  return <div><div className="direction-rose" role="group" aria-label={prefix}>{directions.map(d => <button key={d.angle} type="button" aria-label={`${prefix}: ${d.label}`} aria-pressed={value === d.angle} className={`direction-tap direction-${d.short}`} onClick={() => onChange(d.angle)}><span style={{transform:`rotate(${d.angle}deg)`}}>↑</span><small>{d.short}</small></button>)}<span className="rose-center" aria-hidden="true">✦</span></div><button type="button" className="secondary-button direction-skip" aria-pressed={value === null} onClick={()=>onChange(null)}>{skip}</button></div>;
+}

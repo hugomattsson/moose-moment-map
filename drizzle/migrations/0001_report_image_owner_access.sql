@@ -1,0 +1,4 @@
+DROP POLICY report_images_read ON storage.objects;
+CREATE POLICY report_images_public_read ON storage.objects FOR SELECT TO anon USING (bucket_id = 'report-images' AND EXISTS (SELECT 1 FROM public.reports WHERE reports.image_path = name AND reports.status = 'active' AND reports.created_at > now() - interval '6 hours'));
+CREATE POLICY report_images_authenticated_read ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'report-images' AND ((storage.foldername(name))[1] = (select auth.uid())::text OR EXISTS (SELECT 1 FROM public.reports WHERE reports.image_path = name AND reports.status = 'active' AND reports.created_at > now() - interval '6 hours')));
+CREATE POLICY report_images_owner_delete ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'report-images' AND (storage.foldername(name))[1] = (select auth.uid())::text);
