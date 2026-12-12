@@ -569,3 +569,20 @@ input::placeholder,textarea::placeholder { color:var(--subtle); }
 .moose-event-icon.is-3d { background:transparent; border-color:transparent; box-shadow:none; width:56px; height:56px; }
 .moose-event-icon.is-3d > * { opacity:0; }
 .moose-event-icon.is-3d.is-fresh::after { inset:6px; }
+
+/* Drive mode HUD: a compact card over the map instead of a full-screen cover, so the 3D car and road stay visible. */
+.map-layout .drive-banner { inset:auto; left:50%; bottom:84px; transform:translateX(-50%); width:min(560px,calc(100% - 40px)); padding:16px 20px; border-radius:12px; flex-direction:row; align-items:center; justify-content:flex-start; gap:16px; text-align:left; background:color-mix(in oklch,var(--card) 90%,transparent); backdrop-filter:blur(8px); box-shadow:var(--shadow-soft); }
+.map-layout .drive-banner>svg { width:34px; height:34px; flex:none; }
+.drive-banner-text { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.map-layout .drive-banner h1 { font-size:22px; letter-spacing:-.3px; }
+.map-layout .drive-banner h2 { font-size:17px; }
+.map-layout .drive-banner p { font-size:14px; line-height:1.4; }
+.map-layout .drive-banner small { font-size:12px; opacity:.85; }
+.map-layout .drive-banner .drive-sound { margin-top:4px; font-size:11px; }
+.map-layout .drive-banner.has-warning { top:96px; bottom:auto; width:min(640px,calc(100% - 40px)); padding:22px 26px; background:var(--risk-high); color:var(--primary-foreground); animation:drive-warning-in .35s ease-out; }
+.map-layout .drive-banner.has-warning>svg { width:56px; height:56px; }
+.map-layout .drive-banner.has-warning h1 { font-size:38px; }
+@keyframes drive-warning-in { from { opacity:0; transform:translate(-50%,-12px); } }
+@media(max-width:768px) { .map-layout .drive-banner { bottom:76px; } .map-layout .drive-banner.has-warning { top:150px; } .map-layout .drive-banner.has-warning h1 { font-size:28px; } }
+.step-card .step-icon { display:block; margin-top:18px; color:var(--primary); }
+.step-card p { font-size:14px; line-height:1.55; }
