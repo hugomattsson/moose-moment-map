@@ -40,7 +40,7 @@ interface CachedAnalysis {
 
 const DEFAULT_API =
   (import.meta.env['VITE_DETECTOR_API_URL'] as string | undefined)?.replace(/\/$/, '') ||
-  'http://127.0.0.1:8000';
+  'https://detector-production-473cc3a2.up.railway.app';
 
 function ptsToSvg(pts: [number, number][]): string {
   return pts.map(([x, y]) => `${(x * 1000).toFixed(1)},${(y * 1000).toFixed(1)}`).join(' ');
