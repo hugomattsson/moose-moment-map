@@ -19,3 +19,18 @@ describe('Report validation',()=>{
  it('requires a prepared image for photo reports',()=>{expect(reportSchema.safeParse({...quick,source:'photo'}).success).toBe(false);});
  it('accepts optional details and a manual facing direction',()=>{expect(reportSchema.safeParse({...quick,source:'photo',image_path:'owner/report.jpg',bearing_deg:45,bearing_source:'manual',distance_band:'25_75',moose_heading_deg:270,moose_count:3}).success).toBe(true);});
 });
+
+describe('Device compass capture',()=>{
+ it('reads iOS compass heading and requests permission on the capture gesture',async()=>{
+  const {captureCompass}=await import('@/lib/report-capture');
+  const original=window.DeviceOrientationEvent;
+  let requested=false;
+  Object.defineProperty(window,'DeviceOrientationEvent',{configurable:true,value:{requestPermission:async()=>{requested=true;return 'granted';}}});
+  const capture=captureCompass();const event=new Event('deviceorientation');Object.assign(event,{webkitCompassHeading:125,webkitCompassAccuracy:5});window.dispatchEvent(event);
+  expect(await capture.result).toBe(125);expect(requested).toBe(true);
+  Object.defineProperty(window,'DeviceOrientationEvent',{configurable:true,value:original});
+ });
+ it('reads Android absolute orientation as 360 minus alpha',async()=>{
+  const {captureCompass}=await import('@/lib/report-capture');const capture=captureCompass();const event=new Event('deviceorientationabsolute');Object.assign(event,{alpha:90,absolute:true});window.dispatchEvent(event);expect(await capture.result).toBe(270);
+ });
+});
