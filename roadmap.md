@@ -45,3 +45,4 @@
 ## Hosted build dependencies
 - [x] Declare web dependencies at the root so Vite and test types resolve during hosted checks.
 - [x] Verify a clean installation resolves Vite and both type libraries; hosted checks report build OK and all 69 tests pass.
+- [x] Fix the subsequent publishing failure by explicitly declaring @turf/distance and GeoJSON types in both packages; check builds and rerun all 69 tests.
