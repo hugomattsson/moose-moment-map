@@ -564,3 +564,8 @@ input::placeholder,textarea::placeholder { color:var(--subtle); }
 .event-photos figure { margin:0; }.event-photos .road-camera-thumbnail img { height:130px; object-fit:cover; }
 .has-route .history-status { top:300px; }.has-route .simulation-picker,.has-route .event-details,.has-route .report-confirmation { top:300px; }
 @media(max-width:768px) { .road-camera-details { top:250px; right:15px; width:330px; max-width:calc(100% - 30px); max-height:calc(100% - 340px); padding:18px; }.road-camera-details figure img { height:120px; }.has-route .history-status { top:300px; } }
+
+/* 3D view: the extruded moose model replaces the icon; the marker stays as an invisible tap target. */
+.moose-event-icon.is-3d { background:transparent; border-color:transparent; box-shadow:none; width:56px; height:56px; }
+.moose-event-icon.is-3d > * { opacity:0; }
+.moose-event-icon.is-3d.is-fresh::after { inset:6px; }
