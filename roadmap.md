@@ -46,3 +46,8 @@
 - [x] Declare web dependencies at the root so Vite and test types resolve during hosted checks.
 - [x] Verify a clean installation resolves Vite and both type libraries; hosted checks report build OK and all 69 tests pass.
 - [x] Fix the subsequent publishing failure by explicitly declaring @turf/distance and GeoJSON types in both packages; check builds and rerun all 69 tests.
+
+## MooseWall visual redesign
+- [x] Match MooseWall’s palette, type, navigation, cards, and controls across all pages without changing features.
+- [x] Verify six desktop/mobile pages, reporting safety, camera tabs, map layers, drive overlays, all 69 tests, and the actual publishing command.
+- [x] Fix the publishing-output check discovered during redesign by promoting successful web/dist output to root dist in both build commands.

@@ -12,8 +12,8 @@
   },
   "scripts": {
     "dev": "cd web && oj dev",
-    "build": "cd web && vite build",
-    "build:dev": "cd web && vite build --mode development",
+    "build": "cd web && vite build && cd .. && rm -rf dist && cp -R web/dist dist",
+    "build:dev": "cd web && vite build --mode development && cd .. && rm -rf dist && cp -R web/dist dist",
     "test": "cd web && vitest run",
     "lint": "cd web && eslint ."
   },

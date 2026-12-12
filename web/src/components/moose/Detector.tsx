@@ -114,7 +114,7 @@ export default function Detector() {
         label: 'Moose on road',
         short: 'On road',
         color: '#dc2626',
-        badgeClass: 'bg-red-50 text-red-700 border-red-200',
+        badgeClass: 'bg-destructive/10 text-destructive border-destructive/30',
       };
     }
     if (status === 'IN_BUFFER') {
@@ -122,7 +122,7 @@ export default function Detector() {
         label: `Within ${bufferM.toFixed(1)} m of road`,
         short: `Within ${bufferM.toFixed(1)} m`,
         color: '#d97706',
-        badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+        badgeClass: 'bg-warning/10 text-warning border-warning/30',
       };
     }
     return {
@@ -595,7 +595,7 @@ export default function Detector() {
                   key={s.name}
                   type="button"
                   onClick={() => selectSample(s)}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                  className={`rounded-md border px-3 py-1.5 text-xs font-medium transition ${
                     selectedSample?.name === s.name
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border bg-card text-foreground hover:bg-secondary'
@@ -607,7 +607,7 @@ export default function Detector() {
 
             {mode === 'upload' && (
               <>
-                <label className="cursor-pointer rounded-lg border border-primary bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground transition hover:opacity-95">
+                <label className="cursor-pointer rounded-md border border-primary bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground transition hover:opacity-95">
                   <input
                     type="file"
                     accept="image/*"
@@ -631,7 +631,7 @@ export default function Detector() {
                 <button
                   type="button"
                   onClick={startWebcam}
-                  className="rounded-lg bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground"
+                  className="rounded-md bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground"
                 >
                   Start webcam
                 </button>
@@ -639,7 +639,7 @@ export default function Detector() {
                 <button
                   type="button"
                   onClick={stopWebcam}
-                  className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-medium text-red-700"
+                  className="rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-1.5 text-xs font-medium text-destructive"
                 >
                   Stop webcam
                 </button>
@@ -647,7 +647,7 @@ export default function Detector() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-0.5 rounded-lg border border-border bg-secondary/70 p-0.5">
+            <div className="inline-flex items-center gap-0.5 rounded-md border border-border bg-secondary/70 p-0.5">
               {(
                 [
                   ['cameras', 'Cameras'],
@@ -684,9 +684,9 @@ export default function Detector() {
                 setTracing(false);
                 setTracePts([]);
               }}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+              className={`rounded-md border px-3 py-1.5 text-xs font-medium transition ${
                 editRoad
-                  ? 'border-amber-400 bg-amber-50 text-amber-900'
+                  ? 'border-warning bg-warning/10 text-warning'
                   : 'border-border bg-card text-foreground hover:bg-secondary'
               }`}
             >
@@ -697,7 +697,7 @@ export default function Detector() {
               <button
                 type="button"
                 onClick={handleResetPreset}
-                className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+                className="rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
               >
                 Reset
               </button>
@@ -706,7 +706,7 @@ export default function Detector() {
         </div>
 
         {errorMsg && (
-          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">
+          <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
             {errorMsg}
           </div>
         )}
@@ -716,7 +716,7 @@ export default function Detector() {
           {/* Left Viewport */}
           <div>
             {editRoad && (
-              <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+              <div className="mb-3 flex flex-wrap items-center gap-2 rounded-md border border-warning/30 bg-warning/10 px-3.5 py-2.5 text-xs text-warning">
                 {!tracing ? (
                   <>
                     <span>Drag any yellow handle (auto-saves per camera), or</span>
@@ -774,7 +774,7 @@ export default function Detector() {
 
             {/* Camera Stage + Vector SVG Overlay */}
             <div
-              className="relative w-full overflow-hidden rounded-2xl border border-border bg-secondary shadow-sm"
+              className="relative w-full overflow-hidden rounded-md border border-border bg-secondary shadow-sm"
               style={{ aspectRatio: `${imgWidth} / ${imgHeight}` }}
             >
               {mode === 'webcam' ? (
@@ -953,7 +953,7 @@ export default function Detector() {
               })}
 
               {loading && (
-                <div className="absolute bottom-3 right-3 rounded-lg border border-border bg-card/95 px-3 py-1 text-xs text-foreground shadow-xs">
+                <div className="absolute bottom-3 right-3 rounded-md border border-border bg-card/95 px-3 py-1 text-xs text-foreground shadow-xs">
                   Detecting…
                 </div>
               )}
@@ -971,7 +971,7 @@ export default function Detector() {
           </div>
 
           {/* Single clean right-hand panel */}
-          <aside className="divide-y divide-border rounded-2xl border border-border bg-card">
+          <aside className="divide-y divide-border rounded-md border border-border bg-card">
             <div className="p-4">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-foreground">Wall buffer</h2>
@@ -1046,7 +1046,7 @@ export default function Detector() {
                         analyzeUploadedFile(uploadedFile, roadPolygon, { model: val });
                       }
                     }}
-                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                    className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition ${
                       model === val
                         ? 'border-primary bg-secondary text-primary'
                         : 'border-border bg-background text-muted-foreground hover:text-foreground'
@@ -1126,7 +1126,7 @@ export default function Detector() {
                     return (
                       <div
                         key={d.track_id}
-                        className="flex items-center justify-between rounded-lg border border-border bg-background px-3 py-2"
+                        className="flex items-center justify-between rounded-md border border-border bg-background px-3 py-2"
                       >
                         <div>
                           <div className="text-xs font-medium capitalize text-foreground">
@@ -1156,13 +1156,13 @@ export default function Detector() {
                 placeholder="Camera ingest token"
                 value={ingestToken}
                 onChange={(e) => setIngestToken(e.target.value)}
-                className="mb-2 w-full rounded-lg border border-border bg-background px-2.5 py-2 text-xs text-foreground placeholder:text-muted-foreground"
+                className="mb-2 w-full rounded-md border border-border bg-background px-2.5 py-2 text-xs text-foreground placeholder:text-muted-foreground"
               />
               <button
                 type="button"
                 disabled={sendingToMap || status === 'CLEAR'}
                 onClick={sendBreachToLiveMap}
-                className="w-full rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition hover:opacity-95 disabled:opacity-40"
+                className="w-full rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition hover:opacity-95 disabled:opacity-40"
               >
                 {sendingToMap ? 'Sending…' : 'Send alert to map'}
               </button>
@@ -1175,12 +1175,12 @@ export default function Detector() {
                     type="text"
                     value={apiBase}
                     onChange={(e) => setApiBase(e.target.value.replace(/\/$/, ''))}
-                    className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 font-mono text-[11px] text-foreground"
+                    className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-[11px] text-foreground"
                   />
                   <button
                     type="button"
                     onClick={loadSamples}
-                    className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground hover:bg-secondary"
+                    className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground hover:bg-secondary"
                   >
                     Reload
                   </button>

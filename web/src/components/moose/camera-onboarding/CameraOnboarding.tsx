@@ -560,14 +560,14 @@ export const CameraOnboarding: React.FC<CameraOnboardingProps> = ({
                       alt="Camera reference preview"
                       className="h-full w-full object-cover transition group-hover:opacity-80"
                     />
-                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/75 via-black/40 to-transparent px-3 py-2 text-xs text-white">
+                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-linear-to-t from-background/95 via-background/60 to-transparent px-3 py-2 text-xs text-foreground">
                       <span className="font-medium">
                         {isParsingExif
                           ? "Extracting EXIF..."
                           : "Click or drop to replace photo"}
                       </span>
                       {draft.exifMeta?.device_model && (
-                        <span className="rounded bg-black/50 px-1.5 py-0.5 text-[10px]">
+                        <span className="rounded bg-background/80 px-1.5 py-0.5 text-[10px]">
                           {draft.exifMeta.device_model}
                         </span>
                       )}
