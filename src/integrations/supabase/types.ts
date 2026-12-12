@@ -60,6 +60,62 @@ export type Database = {
         }
         Relationships: []
       }
+      historic_observation_tiles: {
+        Row: {
+          area_key: string
+          fetched_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          area_key: string
+          fetched_at: string
+        }
+        Update: {
+          area_key?: string
+          fetched_at?: string
+        }
+        Relationships: []
+      }
+      historic_observations: {
+        Row: {
+          area_key: string
+          created_at: string
+          fetched_at: string
+          id: string
+          lat: number
+          lng: number
+          observed_at: string
+          source: string
+          source_observation_id: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          area_key: string
+          created_at?: string
+          fetched_at?: string
+          id?: string
+          lat: number
+          lng: number
+          observed_at: string
+          source: string
+          source_observation_id: string
+          url: string
+        }
+        Update: {
+          area_key?: string
+          created_at?: string
+          fetched_at?: string
+          id?: string
+          lat?: number
+          lng?: number
+          observed_at?: string
+          source?: string
+          source_observation_id?: string
+          url?: string
+        }
+        Relationships: []
+      }
       report_verification_jobs: {
         Row: {
           created_at: string
@@ -236,6 +292,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_historic_observation_tile: {
+        Args: { _area_key: string; _claimed_at: string }
+        Returns: boolean
+      }
       has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
       report_trust: {
         Args: {

@@ -1,5 +1,13 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797084742706,
+      "tag": "0000_cache_historic_moose_observations",
+      "breakpoints": true
+    }
+  ]
 }
