@@ -600,3 +600,24 @@ input::placeholder,textarea::placeholder { color:var(--subtle); }
   .map-layout .drive-banner.has-warning>svg { width:40px; height:40px; }
   .map-layout .drive-banner.has-warning h1 { font-size:26px; }
 }
+
+/* Phone as a trail camera */
+.phone-camera-page h1 { margin-top:10px; }
+.phone-camera-view { position:relative; margin:22px 0; border-radius:10px; overflow:hidden; background:#05090c; aspect-ratio:16/9; max-height:62vh; width:100%; }
+.phone-camera-view video { width:100%; height:100%; object-fit:cover; display:block; }
+.phone-camera-placeholder { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:10px; color:var(--muted-foreground); text-align:center; }
+.phone-camera-hud { position:absolute; left:12px; top:12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; border-radius:8px; background:color-mix(in oklch,var(--card) 85%,transparent); color:var(--primary); font-size:12px; font-weight:600; }
+.live-dot { width:10px; height:10px; border-radius:50%; background:#3fb56b; }
+.live-dot.is-moving { background:var(--warning); box-shadow:0 0 0 5px color-mix(in oklch,var(--warning) 30%,transparent); }
+.motion-meter { width:70px; height:6px; border-radius:3px; background:color-mix(in oklch,var(--primary) 20%,transparent); overflow:hidden; }
+.motion-meter i { display:block; height:100%; background:var(--warning); transition:width .3s; }
+.phone-camera-detection { position:absolute; left:12px; right:12px; bottom:12px; display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:10px; background:var(--risk-high); color:var(--primary-foreground); animation:drive-warning-in .35s ease-out; }
+.phone-camera-detection div { display:flex; flex-direction:column; }
+.phone-camera-detection strong { font-size:20px; }
+.phone-camera-status { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+.phone-camera-status p { display:flex; align-items:center; gap:6px; }
+.phone-camera-log { list-style:none; padding:0; margin:18px 0; display:flex; flex-direction:column; gap:6px; font-size:13px; }
+.phone-camera-log li { color:var(--muted-foreground); }
+.phone-camera-log li.is-hit { color:var(--warning); font-weight:600; }
+.phone-camera-log li.is-error { color:var(--risk-high); }
+@media(max-width:768px) { .phone-camera-view { aspect-ratio:3/4; } }
