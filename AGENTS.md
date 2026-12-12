@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## App architecture
+- Keep Leaflet imports in the lazily loaded MapDashboard behind ClientOnly; Leaflet requires browser globals.
+- Read public sightings with a publishable-key server function and explicit safe projections; never expose camera ingest tokens.
+- Keep recent sightings in TanStack Query and invalidate through a cleaned-up, debounced realtime subscription; expiry is derived from timestamps.
+- Keep installability manifest-only without service workers because offline use is not required.
+- Keep reporting as a placeholder until its flow is requested; never seed fabricated wildlife sightings.

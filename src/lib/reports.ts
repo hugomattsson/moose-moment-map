@@ -1,0 +1,9 @@
+import { queryOptions } from '@tanstack/react-query';
+import { getReports } from './reports.functions';
+export const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+export type Sighting = { id: string; created_at: string; observed_at: string; lat: number; lng: number; moose_count: number; status: string };
+export function isVisibleReport(report: Pick<Sighting, 'status' | 'created_at'>, now: number) {
+  const created = Date.parse(report.created_at);
+  return report.status === 'active' && created > now - SIX_HOURS_MS && created <= now;
+}
+export const reportsOptions = () => queryOptions({ queryKey: ['reports', 'active'], queryFn: () => getReports(), staleTime: 30_000, retry: 1 });
