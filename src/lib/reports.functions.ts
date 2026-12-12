@@ -12,7 +12,7 @@ export const getReports = createServerFn({ method: 'GET' }).handler(async () => 
       return fetch(input, { ...init, headers });
     } },
   });
-  const { data, error } = await client.from('reports').select('id,created_at,observed_at,lat,lng,moose_count,status').eq('status', 'active').gt('created_at', new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString()).order('created_at', { ascending: false }).limit(500);
+  const { data, error } = await client.from('reports').select('id,created_at,observed_at,lat,lng,moose_count,status,bearing_deg,distance_band,moose_heading_deg,subject,source,trust_score,image_path').eq('status', 'active').gt('created_at', new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString()).order('created_at', { ascending: false }).limit(500);
   if (error) { console.error('Unable to load sightings', error.message); return { reports: [], unavailable: true }; }
   return { reports: data ?? [], unavailable: false };
 });

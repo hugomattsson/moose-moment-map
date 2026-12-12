@@ -39,3 +39,7 @@ use the editor.
 
 - Keep report capture and direction rules in report-capture; canvas-export photos before Cloud upload to remove metadata and bound dimensions.
 - Gate every report action on safe-stop/passenger confirmation; capture permissions only from a safe user gesture.
+- Keep the smart-map probability and risk rules in client-safe Turf modules, calculated in a dedicated web worker so 20 m grids do not block map interactions.
+- Cache bounded Overpass road queries by snapped visible area in TanStack Query; expose missing coverage and never treat unavailable roads as a safe route.
+- Keep drive-demo observations in component memory, labeled simulation-only and separate from Cloud writes; activate audio and location from the setup gesture.
+- Confidence is a transparent heuristic, not a calibrated probability; preserve the summed-grid 80% area rather than claiming cone intersections guarantee a precise location.

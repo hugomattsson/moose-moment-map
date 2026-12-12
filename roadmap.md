@@ -10,3 +10,12 @@
 - [x] Add metadata-free upload, validated report save, confirmation and centered map return.
 - [x] Enable email sign-in, signup confirmation and password reset.
 - [x] Test safety, metadata selection, image sanitization and report flow.
+
+## Smart map
+- [x] Add tested client-side observation fusion, drift, movement and expiry.
+- [x] Add cached visible-area roads and risk stretches.
+- [x] Add event layers, photos and warning sheet with realtime updates.
+- [x] Add hands-free drive mode and 60 km/h road simulation.
+- [x] Verify unit rules and desktop/mobile map behaviour.
+
+- [ ] Confirm public Overpass availability from the published app: this preview’s browser requests timed out; controlled road-response checks pass and the map handles unavailable coverage.
