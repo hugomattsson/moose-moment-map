@@ -631,3 +631,14 @@ input::placeholder,textarea::placeholder { color:var(--subtle); }
 .phone-camera-log li.is-hit { color:var(--warning); font-weight:600; }
 .phone-camera-log li.is-error { color:var(--risk-high); }
 @media(max-width:768px) { .phone-camera-view { aspect-ratio:3/4; } }
+
+/* Live map menus: Drive mode chooser and the map layers panel */
+.map-menu { position:absolute; z-index:700; top:172px; left:24px; width:300px; max-width:calc(100% - 48px); padding:10px; display:flex; flex-direction:column; gap:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:var(--shadow-soft); }
+.drive-menu button { display:flex; align-items:center; gap:12px; text-align:left; padding:12px; border:0; border-radius:6px; background:transparent; color:var(--primary); cursor:pointer; }
+.drive-menu button:hover { background:color-mix(in oklch,var(--primary) 10%,transparent); }
+.drive-menu span { display:flex; flex-direction:column; gap:2px; }
+.drive-menu small { color:var(--muted-foreground); font-size:12px; }
+.layers-menu { left:auto; right:84px; top:120px; padding:16px; gap:12px; }
+.layers-menu h2 { font-size:14px; color:var(--primary); }
+.layers-menu label { display:flex; align-items:center; gap:10px; font-size:13px; cursor:pointer; }
+@media(max-width:768px) { .map-menu { top:150px; left:15px; } .layers-menu { left:15px; right:auto; } }
