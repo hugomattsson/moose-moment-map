@@ -5,12 +5,13 @@ import Map, { Marker, type MapRef } from 'react-map-gl/maplibre';
 import { Source, Layer } from './MapGeoJSON';
 import { mapLibrary, OPEN_MAP_STYLE, mapColors } from './maplibre-config';
 import { eventMapData, headingCone } from '@/lib/map-layers';
+import { mapStartView } from '@/lib/map-start';
 import * as turf from '@turf/turf';
 import { ArrowRight, Camera, Car, ChevronDown, ChevronUp, Clock3, Compass, Crosshair, History, Info, Layers, Minus, Plus, Radio, Route, ShieldCheck, TriangleAlert, Volume2, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { listCameras } from '@/lib/camera-api';
 import { buildFovConeGeoJson, formatCompassCardinal } from '@/lib/camera-geo';
-import { E4_JONKOPING_PERIMETER_GEOJSON, E4_JONKOPING_STRETCH } from '@/lib/e4-corridor';
+import { E4_JONKOPING_PERIMETER_GEOJSON } from '@/lib/e4-corridor';
 import { reportsOptions } from '@/lib/reports';
 import type { Sighting } from '@/lib/reports';
 import { confidenceLabel } from '@/lib/moose-events';
@@ -43,11 +44,12 @@ function makeDemo(road: Road, now: number): Sighting[] {
 export default function MapDashboard({ center = null, reported = false }: { center?: [number, number] | null; reported?: boolean }) {
   const container = useRef<HTMLDivElement>(null), map = useRef<MapRef>(null), areaTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [mapError, setMapError] = useState(false), [mapReady, setMapReady] = useState(false), [mapBearing, setMapBearing] = useState(0);
+  const [mapView, setMapView] = useState(() => mapStartView(center));
   const [areaKey, setAreaKey] = useState<string | null>(null), [historyAreaKey, setHistoryAreaKey] = useState<string | null>(null);
   const [showCones, setShowCones] = useState(true), [showCameras, setShowCameras] = useState(true), [showPerimeter, setShowPerimeter] = useState(true), [showHistory, setShowHistory] = useState(false), [showRoadCameras, setShowRoadCameras] = useState(false), [sheetOpen, setSheetOpen] = useState(true), [selected, setSelected] = useState<string | null>(null);
   const [selectedRoadCamera, setSelectedRoadCamera] = useState<string | null>(null);
   const [mapBounds, setMapBounds] = useState<[number, number, number, number] | null>(null);
-  const [locationMessage, setLocationMessage] = useState('Use your location to see the roads around you.');
+  const [locationMessage, setLocationMessage] = useState(center ? 'Explore around this location or recenter on yourself.' : 'Finding your location…');
   const [live, setLive] = useState(false), [drive, setDrive] = useState(false), [simulatorOpen, setSimulatorOpen] = useState(false), [chosenRoad, setChosenRoad] = useState('');
   const [simulation, setSimulation] = useState<{ road: Road; started: number; reports: Sighting[]; followsRoute: boolean } | null>(null);
   const [driver, setDriver] = useState<{ position: Coordinate; heading: number | null; speed: number | null } | null>(null);
@@ -150,6 +152,23 @@ export default function MapDashboard({ center = null, reported = false }: { cent
     return () => { clearTimeout(timer); clearInterval(interval); window.removeEventListener('focus', refresh); void supabase.removeChannel(channel); };
   }, [queryClient]);
   useEffect(() => { if (center) map.current?.flyTo({ center: [center[1], center[0]], zoom: 15, duration: 900 }); }, [center?.[0], center?.[1], mapReady]);
+  useEffect(() => {
+    if (!mapReady || center) return;
+    if (!navigator.geolocation) { setLocationMessage('Location is not supported by this browser. Explore the map manually.'); return; }
+    let active = true;
+    setLocationMessage('Finding your location…');
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      if (!active) return;
+      const position: Coordinate = [coords.longitude, coords.latitude];
+      const view = mapStartView(null, position);
+      setDriver({ position, heading: coords.heading, speed: coords.speed });
+      map.current?.flyTo({ center: [view.longitude, view.latitude], zoom: view.zoom, duration: 900 });
+      setLocationMessage('Your location is shown on the map.');
+    }, () => {
+      if (active) setLocationMessage('Location unavailable. Allow location access or explore manually.');
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+    return () => { active = false; };
+  }, [mapReady, center?.[0], center?.[1]]);
   useEffect(() => {
     if (!destination || !routeStart) { setRouteLoading(false); return; }
     const controller = new AbortController();
@@ -256,8 +275,8 @@ export default function MapDashboard({ center = null, reported = false }: { cent
   return <main className={`map-layout${drive ? ' is-driving' : ''}`}>
     <aside className="map-sidebar"><div className="sidebar-intro"><div className="eyebrow"><span className="status-dot" /> EYES ON THE ROAD</div><h1>Safer roads.<br />Together.</h1><p>Live observations.<br />A clearer picture of what’s ahead.</p></div><section className="activity-card"><div className="section-label"><span>Community sightings</span><span className={live ? 'live-pill' : 'offline-pill'}><Radio size={12} />{live ? 'Live' : 'Connecting'}</span></div><div className="sighting-total">{data.unavailable ? '—' : visibleEvents.filter(item => !item.demo).length}<span>moose events</span></div><div className="card-foot"><Clock3 size={14} /> Estimates expire after 60 minutes</div></section><section className="recent-section"><div className="section-label"><h2>Live estimates</h2><button className="text-button" onClick={() => void refetch()} aria-label="Refresh sightings">{isFetching ? 'Updating…' : 'Refresh'}</button></div>{data.unavailable || smart.error ? <div className="empty-sightings"><Info size={28} /><h3>Sightings are unavailable</h3><p>{smart.error ?? 'Refresh to reconnect. Road warnings may be incomplete.'}</p></div> : visibleEvents.length === 0 ? <div className="empty-sightings"><span className="empty-moose"><MooseMark /></span><h3>It’s quiet out here</h3><p>No recent moose events.<br />No warnings does not mean no wildlife.</p></div> : <div className="report-list">{visibleEvents.slice(0, 20).map(item => <button key={item.id} onClick={() => focusEvent(item)} className="report-item"><TriangleAlert size={22} /><span><strong>{item.demo ? 'DEMO · ' : ''}{item.triangulated ? `Triangulated from ${item.triangulated} reports` : `${item.reports.length} ${item.reports.length === 1 ? 'report' : 'reports'}`}</strong><small>{Math.floor(item.age)} min ago · {confidenceLabel(item.confidence)} confidence</small></span><ArrowRight size={16} /></button>)}</div>}</section><section className="location-card"><h3>Around your next turn</h3><p role="status">{locationMessage}</p><button onClick={locate}><Crosshair size={16} />{driver ? 'Recenter on me' : 'Enable my location'}<ArrowRight size={15} /></button></section><div className="sidebar-bottom"><ShieldCheck size={16} /><span>Community estimates.<br />Always watch the road.</span><Link to="/about" aria-label="About MooseWall"><Info size={18} /></Link></div></aside>
     <section className={`map-panel${routePlan ? ' has-route' : ''}`} aria-label="Live moose sightings map">
-      <div ref={container} className="vector-map" data-testid="live-map" data-map-bearing={mapBearing} data-map-ready={mapReady} data-history-enabled={showHistory} data-historic-risk-count={historicRisks.length} data-route-active={!!routePlan} data-road-camera-count={visibleRoadCameras.length}>
-        <Map ref={map} mapLib={mapLibrary} mapStyle={OPEN_MAP_STYLE} initialViewState={{ latitude: center?.[0] ?? E4_JONKOPING_STRETCH.center[0], longitude: center?.[1] ?? E4_JONKOPING_STRETCH.center[1], zoom: center ? 15 : E4_JONKOPING_STRETCH.defaultZoom }} maxPitch={65} interactiveLayerIds={showHistory ? ['risk-roads', 'historic-risk-lines'] : ['risk-roads']} onMove={event => { setMapBearing(event.viewState.bearing); setMapPitch(event.viewState.pitch); }} onMoveEnd={updateArea} onIdle={collectTileRoads} onLoad={event => { event.target.scrollZoom.setWheelZoomRate(1 / 450); event.target.scrollZoom.setZoomRate(1 / 100); setMapReady(true); setMapError(false); updateArea(); }} onError={() => setMapError(true)} onMouseMove={event => { const feature = event.features?.find(item => item.layer.id === 'historic-risk-lines'); if (!feature) { setHistoryTooltip(null); return; } setHistoryTooltip({ x: event.point.x, y: event.point.y, name: String(feature.properties?.['name'] ?? 'road'), reason: String(feature.properties?.['reason'] ?? ''), multiplier: Number(feature.properties?.['multiplier'] ?? 1) }); }} onMouseLeave={() => setHistoryTooltip(null)} onClick={event => {
+      <div ref={container} className="vector-map" data-testid="live-map" data-map-bearing={mapBearing} data-map-ready={mapReady} data-map-latitude={mapView.latitude} data-map-longitude={mapView.longitude} data-map-zoom={mapView.zoom} data-history-enabled={showHistory} data-historic-risk-count={historicRisks.length} data-route-active={!!routePlan} data-road-camera-count={visibleRoadCameras.length}>
+        <Map ref={map} mapLib={mapLibrary} mapStyle={OPEN_MAP_STYLE} initialViewState={mapStartView(center)} maxPitch={65} interactiveLayerIds={showHistory ? ['risk-roads', 'historic-risk-lines'] : ['risk-roads']} onMove={event => { setMapBearing(event.viewState.bearing); setMapPitch(event.viewState.pitch); setMapView({ latitude: event.viewState.latitude, longitude: event.viewState.longitude, zoom: event.viewState.zoom }); }} onMoveEnd={updateArea} onIdle={collectTileRoads} onLoad={event => { event.target.scrollZoom.setWheelZoomRate(1 / 450); event.target.scrollZoom.setZoomRate(1 / 100); setMapReady(true); setMapError(false); updateArea(); }} onError={() => setMapError(true)} onMouseMove={event => { const feature = event.features?.find(item => item.layer.id === 'historic-risk-lines'); if (!feature) { setHistoryTooltip(null); return; } setHistoryTooltip({ x: event.point.x, y: event.point.y, name: String(feature.properties?.['name'] ?? 'road'), reason: String(feature.properties?.['reason'] ?? ''), multiplier: Number(feature.properties?.['multiplier'] ?? 1) }); }} onMouseLeave={() => setHistoryTooltip(null)} onClick={event => {
           if (choosingStart) { setRouteStart([event.lngLat.lng, event.lngLat.lat]); setChoosingStart(false); setRoutePlan(null); setRouteError(null); return; }
           const historic = event.features?.find(item => item.layer.id === 'historic-risk-lines');
           if (historic) { setHistoryTooltip({ x: event.point.x, y: event.point.y, name: String(historic.properties?.['name'] ?? 'road'), reason: String(historic.properties?.['reason'] ?? ''), multiplier: Number(historic.properties?.['multiplier'] ?? 1) }); return; }

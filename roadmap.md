@@ -61,9 +61,13 @@
 - [x] Fetch real observations successfully and verify the second area request uses the daily cache; controlled browser road/route data makes interactions repeatable.
 
 ## Trafikverket road cameras
+- [x] Add and verify a separate road-camera directory with search, camera details and navigation, preserving the existing map toggle.
 - [x] Add a server-only Trafikverket camera feed with hourly Cloud caching and a Road cameras map toggle.
 - [x] Add private latest-image storage and camera details with attribution and AI-check status.
 - [x] Add a five-minute bounded AI job for active cameras near historical or live risk, skipping unchanged images and never lowering risk on no detection.
 - [x] Create trusted trailcam reports at confidence 0.7 or above and link them to the road camera.
 - [x] Test hourly caching, camera privacy, eligibility bounds, unchanged-image skipping, report thresholds, scheduling, and browser flows.
 - [x] Verify real feed caching, signed private images, five real AI checks, zero false reports on no detection, and zero candidates for unchanged images on the next run.
+
+## Map starting location
+- [x] Center the initial live map on the visitor’s location, preserve explicit report/shared positions, and verify denied-location fallback.

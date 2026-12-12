@@ -14,7 +14,9 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as CamerasRouteImport } from './routes/cameras'
 import { Route as DetectorRouteImport } from './routes/detector'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as PhoneCameraRouteImport } from './routes/phone-camera'
 import { Route as ReportRouteImport } from './routes/report'
+import { Route as RoadCamerasRouteImport } from './routes/road-cameras'
 import { Route as ApiHistoricObservationsRouteImport } from './routes/api/historic-observations'
 import { Route as ApiRoadCameraImageRouteImport } from './routes/api/road-camera-image'
 import { Route as ApiRoadCamerasRouteImport } from './routes/api/road-cameras'
@@ -47,9 +49,19 @@ const OnboardingRoute = OnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PhoneCameraRoute = PhoneCameraRouteImport.update({
+  id: '/phone-camera',
+  path: '/phone-camera',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReportRoute = ReportRouteImport.update({
   id: '/report',
   path: '/report',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoadCamerasRoute = RoadCamerasRouteImport.update({
+  id: '/road-cameras',
+  path: '/road-cameras',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHistoricObservationsRoute = ApiHistoricObservationsRouteImport.update({
@@ -90,7 +102,9 @@ export interface FileRoutesByFullPath {
   '/cameras': typeof CamerasRoute
   '/detector': typeof DetectorRoute
   '/onboarding': typeof OnboardingRoute
+  '/phone-camera': typeof PhoneCameraRoute
   '/report': typeof ReportRoute
+  '/road-cameras': typeof RoadCamerasRoute
   '/api/historic-observations': typeof ApiHistoricObservationsRoute
   '/api/road-camera-image': typeof ApiRoadCameraImageRoute
   '/api/road-cameras': typeof ApiRoadCamerasRoute
@@ -104,7 +118,9 @@ export interface FileRoutesByTo {
   '/cameras': typeof CamerasRoute
   '/detector': typeof DetectorRoute
   '/onboarding': typeof OnboardingRoute
+  '/phone-camera': typeof PhoneCameraRoute
   '/report': typeof ReportRoute
+  '/road-cameras': typeof RoadCamerasRoute
   '/api/historic-observations': typeof ApiHistoricObservationsRoute
   '/api/road-camera-image': typeof ApiRoadCameraImageRoute
   '/api/road-cameras': typeof ApiRoadCamerasRoute
@@ -119,7 +135,9 @@ export interface FileRoutesById {
   '/cameras': typeof CamerasRoute
   '/detector': typeof DetectorRoute
   '/onboarding': typeof OnboardingRoute
+  '/phone-camera': typeof PhoneCameraRoute
   '/report': typeof ReportRoute
+  '/road-cameras': typeof RoadCamerasRoute
   '/api/historic-observations': typeof ApiHistoricObservationsRoute
   '/api/road-camera-image': typeof ApiRoadCameraImageRoute
   '/api/road-cameras': typeof ApiRoadCamerasRoute
@@ -135,7 +153,9 @@ export interface FileRouteTypes {
     | '/cameras'
     | '/detector'
     | '/onboarding'
+    | '/phone-camera'
     | '/report'
+    | '/road-cameras'
     | '/api/historic-observations'
     | '/api/road-camera-image'
     | '/api/road-cameras'
@@ -149,7 +169,9 @@ export interface FileRouteTypes {
     | '/cameras'
     | '/detector'
     | '/onboarding'
+    | '/phone-camera'
     | '/report'
+    | '/road-cameras'
     | '/api/historic-observations'
     | '/api/road-camera-image'
     | '/api/road-cameras'
@@ -163,7 +185,9 @@ export interface FileRouteTypes {
     | '/cameras'
     | '/detector'
     | '/onboarding'
+    | '/phone-camera'
     | '/report'
+    | '/road-cameras'
     | '/api/historic-observations'
     | '/api/road-camera-image'
     | '/api/road-cameras'
@@ -178,7 +202,9 @@ export interface RootRouteChildren {
   CamerasRoute: typeof CamerasRoute
   DetectorRoute: typeof DetectorRoute
   OnboardingRoute: typeof OnboardingRoute
+  PhoneCameraRoute: typeof PhoneCameraRoute
   ReportRoute: typeof ReportRoute
+  RoadCamerasRoute: typeof RoadCamerasRoute
   ApiHistoricObservationsRoute: typeof ApiHistoricObservationsRoute
   ApiRoadCameraImageRoute: typeof ApiRoadCameraImageRoute
   ApiRoadCamerasRoute: typeof ApiRoadCamerasRoute
@@ -224,11 +250,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/phone-camera': {
+      id: '/phone-camera'
+      path: '/phone-camera'
+      fullPath: '/phone-camera'
+      preLoaderRoute: typeof PhoneCameraRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/report': {
       id: '/report'
       path: '/report'
       fullPath: '/report'
       preLoaderRoute: typeof ReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/road-cameras': {
+      id: '/road-cameras'
+      path: '/road-cameras'
+      fullPath: '/road-cameras'
+      preLoaderRoute: typeof RoadCamerasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/historic-observations': {
@@ -282,7 +322,9 @@ const rootRouteChildren: RootRouteChildren = {
   CamerasRoute: CamerasRoute,
   DetectorRoute: DetectorRoute,
   OnboardingRoute: OnboardingRoute,
+  PhoneCameraRoute: PhoneCameraRoute,
   ReportRoute: ReportRoute,
+  RoadCamerasRoute: RoadCamerasRoute,
   ApiHistoricObservationsRoute: ApiHistoricObservationsRoute,
   ApiRoadCameraImageRoute: ApiRoadCameraImageRoute,
   ApiRoadCamerasRoute: ApiRoadCamerasRoute,
