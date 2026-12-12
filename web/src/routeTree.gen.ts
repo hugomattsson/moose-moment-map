@@ -16,6 +16,9 @@ import { Route as DetectorRouteImport } from './routes/detector'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as ReportRouteImport } from './routes/report'
 import { Route as ApiHistoricObservationsRouteImport } from './routes/api/historic-observations'
+import { Route as ApiRoadCameraImageRouteImport } from './routes/api/road-camera-image'
+import { Route as ApiRoadCamerasRouteImport } from './routes/api/road-cameras'
+import { Route as ApiPublicCheckRoadCamerasRouteImport } from './routes/api/public/check-road-cameras'
 import { Route as ApiPublicTrailcamIngestRouteImport } from './routes/api/public/trailcam-ingest'
 import { Route as ApiPublicVerifyReportRouteImport } from './routes/api/public/verify-report'
 
@@ -54,6 +57,22 @@ const ApiHistoricObservationsRoute = ApiHistoricObservationsRouteImport.update({
   path: '/api/historic-observations',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiRoadCameraImageRoute = ApiRoadCameraImageRouteImport.update({
+  id: '/api/road-camera-image',
+  path: '/api/road-camera-image',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRoadCamerasRoute = ApiRoadCamerasRouteImport.update({
+  id: '/api/road-cameras',
+  path: '/api/road-cameras',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCheckRoadCamerasRoute =
+  ApiPublicCheckRoadCamerasRouteImport.update({
+    id: '/api/public/check-road-cameras',
+    path: '/api/public/check-road-cameras',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicTrailcamIngestRoute = ApiPublicTrailcamIngestRouteImport.update({
   id: '/api/public/trailcam-ingest',
   path: '/api/public/trailcam-ingest',
@@ -73,6 +92,9 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/report': typeof ReportRoute
   '/api/historic-observations': typeof ApiHistoricObservationsRoute
+  '/api/road-camera-image': typeof ApiRoadCameraImageRoute
+  '/api/road-cameras': typeof ApiRoadCamerasRoute
+  '/api/public/check-road-cameras': typeof ApiPublicCheckRoadCamerasRoute
   '/api/public/trailcam-ingest': typeof ApiPublicTrailcamIngestRoute
   '/api/public/verify-report': typeof ApiPublicVerifyReportRoute
 }
@@ -84,6 +106,9 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/report': typeof ReportRoute
   '/api/historic-observations': typeof ApiHistoricObservationsRoute
+  '/api/road-camera-image': typeof ApiRoadCameraImageRoute
+  '/api/road-cameras': typeof ApiRoadCamerasRoute
+  '/api/public/check-road-cameras': typeof ApiPublicCheckRoadCamerasRoute
   '/api/public/trailcam-ingest': typeof ApiPublicTrailcamIngestRoute
   '/api/public/verify-report': typeof ApiPublicVerifyReportRoute
 }
@@ -96,6 +121,9 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/report': typeof ReportRoute
   '/api/historic-observations': typeof ApiHistoricObservationsRoute
+  '/api/road-camera-image': typeof ApiRoadCameraImageRoute
+  '/api/road-cameras': typeof ApiRoadCamerasRoute
+  '/api/public/check-road-cameras': typeof ApiPublicCheckRoadCamerasRoute
   '/api/public/trailcam-ingest': typeof ApiPublicTrailcamIngestRoute
   '/api/public/verify-report': typeof ApiPublicVerifyReportRoute
 }
@@ -109,6 +137,9 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/report'
     | '/api/historic-observations'
+    | '/api/road-camera-image'
+    | '/api/road-cameras'
+    | '/api/public/check-road-cameras'
     | '/api/public/trailcam-ingest'
     | '/api/public/verify-report'
   fileRoutesByTo: FileRoutesByTo
@@ -120,6 +151,9 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/report'
     | '/api/historic-observations'
+    | '/api/road-camera-image'
+    | '/api/road-cameras'
+    | '/api/public/check-road-cameras'
     | '/api/public/trailcam-ingest'
     | '/api/public/verify-report'
   id:
@@ -131,6 +165,9 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/report'
     | '/api/historic-observations'
+    | '/api/road-camera-image'
+    | '/api/road-cameras'
+    | '/api/public/check-road-cameras'
     | '/api/public/trailcam-ingest'
     | '/api/public/verify-report'
   fileRoutesById: FileRoutesById
@@ -143,6 +180,9 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   ReportRoute: typeof ReportRoute
   ApiHistoricObservationsRoute: typeof ApiHistoricObservationsRoute
+  ApiRoadCameraImageRoute: typeof ApiRoadCameraImageRoute
+  ApiRoadCamerasRoute: typeof ApiRoadCamerasRoute
+  ApiPublicCheckRoadCamerasRoute: typeof ApiPublicCheckRoadCamerasRoute
   ApiPublicTrailcamIngestRoute: typeof ApiPublicTrailcamIngestRoute
   ApiPublicVerifyReportRoute: typeof ApiPublicVerifyReportRoute
 }
@@ -198,6 +238,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHistoricObservationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/road-camera-image': {
+      id: '/api/road-camera-image'
+      path: '/api/road-camera-image'
+      fullPath: '/api/road-camera-image'
+      preLoaderRoute: typeof ApiRoadCameraImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/road-cameras': {
+      id: '/api/road-cameras'
+      path: '/api/road-cameras'
+      fullPath: '/api/road-cameras'
+      preLoaderRoute: typeof ApiRoadCamerasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/check-road-cameras': {
+      id: '/api/public/check-road-cameras'
+      path: '/api/public/check-road-cameras'
+      fullPath: '/api/public/check-road-cameras'
+      preLoaderRoute: typeof ApiPublicCheckRoadCamerasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/trailcam-ingest': {
       id: '/api/public/trailcam-ingest'
       path: '/api/public/trailcam-ingest'
@@ -223,6 +284,9 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   ReportRoute: ReportRoute,
   ApiHistoricObservationsRoute: ApiHistoricObservationsRoute,
+  ApiRoadCameraImageRoute: ApiRoadCameraImageRoute,
+  ApiRoadCamerasRoute: ApiRoadCamerasRoute,
+  ApiPublicCheckRoadCamerasRoute: ApiPublicCheckRoadCamerasRoute,
   ApiPublicTrailcamIngestRoute: ApiPublicTrailcamIngestRoute,
   ApiPublicVerifyReportRoute: ApiPublicVerifyReportRoute,
 }

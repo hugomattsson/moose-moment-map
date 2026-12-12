@@ -56,3 +56,5 @@ use the editor.
 - Camera ingest tokens are generated server-side, stored only as SHA-256 hashes and displayed once to their browser-session owner.
 - Mount AnonSessionProvider once in the root; share session readiness and retry feedback without per-page auth subscriptions so ownership remains per browser.
 - Gate linked event confirmations on a safe-stop/passenger gesture, authenticated ownership checks and at most one confirmation per reporter and target report.
+- Keep historical iNaturalist/GBIF observations in a separately typed daily tile cache and purple map layers; never pass them into the live-report worker or sighting counts. Keep Photon/OSRM routing failures isolated from map availability.
+- Keep Trafikverket credentials, camera refreshes, private image downloads and the five-minute AI job server-only; use hourly feed caching, atomic job leases, at most 30 eligible cameras, and per-photo attempt markers so unchanged or failed images are not replayed. No detection never lowers risk.
