@@ -41,3 +41,7 @@
 
 - [x] Found and opened the MooseWall workspace project read-only.
 - [x] Adapt the map migration to the incoming web/ repository layout and restore preview.
+
+## Hosted build dependencies
+- [x] Declare web dependencies at the root so Vite and test types resolve during hosted checks.
+- [x] Verify a clean installation resolves Vite and both type libraries; hosted checks report build OK and all 69 tests pass.
