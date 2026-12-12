@@ -121,3 +121,20 @@ export const E4_JONKOPING_PERIMETER = buildRoadPerimeter(
   E4_JONKOPING_STRETCH.centerline,
   E4_JONKOPING_STRETCH.perimeterHalfWidthM,
 );
+
+/** GeoJSON Polygon feature ([lng, lat] order) for MapLibre GL layers. */
+export const E4_JONKOPING_PERIMETER_GEOJSON = {
+  type: "Feature" as const,
+  properties: {
+    id: E4_JONKOPING_STRETCH.id,
+    name: E4_JONKOPING_STRETCH.name,
+    lengthKm: E4_JONKOPING_STRETCH.lengthKm,
+    perimeterHalfWidthM: E4_JONKOPING_STRETCH.perimeterHalfWidthM,
+  },
+  geometry: {
+    type: "Polygon" as const,
+    coordinates: [
+      E4_JONKOPING_PERIMETER.perimeterRing.map(([lat, lng]) => [lng, lat]),
+    ],
+  },
+};

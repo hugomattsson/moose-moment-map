@@ -35,9 +35,9 @@ describe('silent browser sessions', () => {
     const client = new QueryClient();
     render(<QueryClientProvider client={client}><AnonSessionProvider><Action/></AnonSessionProvider></QueryClientProvider>);
     await screen.findByRole('alert');
-    expect(screen.getByRole('button', { name: 'Send report' })).toBeDisabled();
+    expect((screen.getByRole('button', { name: 'Send report' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Try connecting again' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Send report' })).toBeEnabled());
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Send report' }) as HTMLButtonElement).disabled).toBe(false));
     expect(screen.queryByRole('alert')).toBeNull();
     expect(mocks.signInAnonymously).toHaveBeenCalledTimes(2);
   });

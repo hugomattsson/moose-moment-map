@@ -4,7 +4,7 @@ import { fetchRoads } from '@/lib/risk-roads';
 import type { Road, RiskRoad } from '@/lib/risk-roads';
 import type { MooseEvent } from '@/lib/moose-events';
 import type { Sighting } from '@/lib/reports';
-export function useSmartMap(reports: Sighting[], areaKey: string|null, demo: Sighting[]) {
+export function useSmartMap(reports: Sighting[], areaKey: string|null, demo: Sighting[], tileRoads: Road[] = []) {
   const [now,setNow]=useState(()=>Date.now());
   const [result,setResult]=useState<{events:MooseEvent[];risks:RiskRoad[];error:string|null}>({events:[],risks:[],error:null});
   const worker=useRef<Worker|null>(null); const sequence=useRef(0);
@@ -16,8 +16,10 @@ export function useSmartMap(reports: Sighting[], areaKey: string|null, demo: Sig
     instance.onerror=()=>setResult({events:[],risks:[],error:'Estimates are unavailable. Please refresh the map.'});
     return()=>{instance.terminate();worker.current=null;};
   },[]);
-  useEffect(()=>{worker.current?.postMessage({sequence:++sequence.current,reports:[...reports,...demo],roads:roads.data??[],now});},[reports,demo,roads.data,now]);
+  // Prefer detailed Overpass roads; fall back to roads from the loaded map tiles.
+  const activeRoads=roads.data&&roads.data.length>0?roads.data:tileRoads;
+  useEffect(()=>{worker.current?.postMessage({sequence:++sequence.current,reports:[...reports,...demo],roads:activeRoads,now});},[reports,demo,activeRoads,now]);
   // Exact expiry, independent of the regular age refresh.
   useEffect(()=>{const next=Math.min(...[...reports,...demo].map(r=>Date.parse(r.observed_at)+3600000).filter(t=>t>Date.now()));if(!Number.isFinite(next))return;const timer=setTimeout(()=>setNow(Date.now()),next-Date.now()+1);return()=>clearTimeout(timer);},[reports,demo,now]);
-  return {...result,roads:roads.data??([] as Road[]),roadsLoading:roads.isFetching,roadsError:roads.isError,roadsReady:roads.isSuccess,now,refreshRoads:roads.refetch};
+  return {...result,roads:activeRoads,roadsLoading:roads.isFetching&&activeRoads.length===0,roadsError:roads.isError&&activeRoads.length===0,roadsReady:activeRoads.length>0,now,refreshRoads:roads.refetch};
 }

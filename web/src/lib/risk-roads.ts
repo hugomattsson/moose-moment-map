@@ -13,12 +13,45 @@ export function parseRoads(value: unknown): Road[] {
     return [{id:String(element.id),name:element.tags?.['ref'] ? `Road ${element.tags['ref']}` : element.tags?.['name'] ?? 'Unnamed road',line:turf.lineString(coords)}];
   });
 }
+// Public Overpass instances are often overloaded: try mirrors in turn, each with its own timeout.
+const OVERPASS_ENDPOINTS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 export async function fetchRoads(key: string, signal: AbortSignal): Promise<Road[]> {
-  const query=`[out:json][timeout:20];way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential)$"](${key});out geom;`;
-  const response=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:query}),signal:AbortSignal.any([signal,AbortSignal.timeout(22000)])});
-  if (!response.ok) throw new Error('Road data is unavailable');
-  const data: unknown=await response.json(); if (data && typeof data==='object' && 'remark' in data) throw new Error('Road data was incomplete');
-  return parseRoads(data);
+  const query=`[out:json][timeout:15];way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential)$"](${key});out geom qt;`;
+  let last: unknown=null;
+  for (const url of OVERPASS_ENDPOINTS) {
+    try {
+      const response=await fetch(url,{method:'POST',body:new URLSearchParams({data:query}),signal:AbortSignal.any([signal,AbortSignal.timeout(12000)])});
+      if (!response.ok) throw new Error('Road data is unavailable');
+      const data: unknown=await response.json(); if (data && typeof data==='object' && 'remark' in data) throw new Error('Road data was incomplete');
+      return parseRoads(data);
+    } catch (error) { if (signal.aborted) throw error; last=error; }
+  }
+  throw last instanceof Error ? last : new Error('Road data is unavailable');
+}
+// Fallback that needs no network: road geometry from the vector tiles the map has already loaded
+// (OpenMapTiles schema: source-layer "transportation", names in "transportation_name").
+export type TileFeature = { geometry: { type: string; coordinates: unknown }; properties: Record<string, unknown> | null };
+const TILE_ROAD_CLASSES=new Set(['motorway','trunk','primary','secondary','tertiary','minor']);
+const CLASS_LABEL: Record<string,string>={motorway:'Motorway',trunk:'Main road',primary:'Main road',secondary:'Road',tertiary:'Road',minor:'Local road'};
+function tileLines(feature: TileFeature): Coordinate[][] {
+  const g=feature.geometry; const ok=(line: unknown): line is Coordinate[] => Array.isArray(line)&&line.length>=2&&line.every(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]));
+  if (g.type==='LineString') return ok(g.coordinates)?[g.coordinates]:[];
+  if (g.type==='MultiLineString'&&Array.isArray(g.coordinates)) return g.coordinates.filter(ok);
+  return [];
+}
+export function roadsFromTileFeatures(lines: TileFeature[], names: TileFeature[], limit=4000): Road[] {
+  const labels=names.flatMap(f=>{const p=f.properties??{};const ref=typeof p['ref']==='string'&&p['ref']?`Road ${p['ref']}`:null;const name=ref??(typeof p['name']==='string'&&p['name']?p['name']:null);if(!name)return [];return tileLines(f).map(c=>{const line=turf.lineString(c);return {name,line,box:turf.bbox(line)};});});
+  const roads: Road[]=[];
+  for (const feature of lines) {
+    const cls=String(feature.properties?.['class']??''); if(!TILE_ROAD_CLASSES.has(cls)) continue;
+    for (const coords of tileLines(feature)) {
+      if (roads.length>=limit) return roads;
+      const line=turf.lineString(coords); const mid=turf.along(line,turf.length(line)/2).geometry.coordinates; const pad=.0006;
+      const label=labels.find(l=>mid[0]!>=l.box[0]!-pad&&mid[0]!<=l.box[2]!+pad&&mid[1]!>=l.box[1]!-pad&&mid[1]!<=l.box[3]!+pad&&turf.pointToLineDistance(mid,l.line)<.03);
+      roads.push({id:`tile-${roads.length}`,name:label?.name??CLASS_LABEL[cls]??'Road',line});
+    }
+  }
+  return roads;
 }
 export function buildRiskRoads(events: MooseEvent[], roads: Road[]): RiskRoad[] {
   const risks: RiskRoad[]=[];
