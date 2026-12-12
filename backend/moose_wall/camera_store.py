@@ -155,6 +155,24 @@ class CameraStore:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.images_dir.mkdir(parents=True, exist_ok=True)
 
+    def seed_if_missing(self, seed_file: str | Path) -> int:
+        """Populate cameras.json from a seed fixture only when no store file exists yet."""
+        if self.cameras_file.exists():
+            return 0
+        seed_path = Path(seed_file)
+        if not seed_path.exists():
+            return 0
+        try:
+            raw = json.loads(seed_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return 0
+        if not isinstance(raw, list):
+            return 0
+        seeded = [CameraNode.model_validate(item) for item in raw]
+        if seeded:
+            self._save_raw(seeded)
+        return len(seeded)
+
     def _load_raw(self) -> list[CameraNode]:
         if not self.cameras_file.exists():
             return []

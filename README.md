@@ -16,7 +16,18 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Run all services locally (Camera Onboarding API on `:8000`, MegaDetector V6 API on `:8001`, and the Web app) with one command:
+
+```sh
+./start.sh
+```
+
+Useful options:
+- `./start.sh --no-detector` — start only `backend/` and `web/`
+- `./start.sh setup` — install virtualenvs and npm dependencies without starting
+- `./start.sh status` / `./start.sh stop` — check health or stop services
+
+Or run only the web app manually (requires Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)):
 
 ```sh
 git clone <this-repository-url>

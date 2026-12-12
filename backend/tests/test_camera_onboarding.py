@@ -169,3 +169,22 @@ def test_fastapi_camera_onboarding_lifecycle(tmp_path: Path) -> None:
     assert del_resp.status_code == 200
     assert client.get("/api/cameras").json() == []
     assert client.get("/api/cameras/cam_001/image").status_code == 404
+
+
+def test_seed_cameras_fixture_loads_once(tmp_path: Path) -> None:
+    from moose_wall.camera_store import CameraStore
+
+    store = CameraStore(tmp_path / "data")
+    seed_file = REPO_ROOT / "data" / "seed_cameras.json"
+    count = store.seed_if_missing(seed_file)
+    assert count == 38
+    assert len(store.list_cameras()) == 38
+
+    # Subsequent calls do not overwrite existing cameras.json
+    assert store.delete_camera("cam_001") is True
+    assert store.seed_if_missing(seed_file) == 0
+    assert len(store.list_cameras()) == 37
+
+    fc = store.to_geojson()
+    assert fc["type"] == "FeatureCollection"
+    assert len(fc["features"]) == 74

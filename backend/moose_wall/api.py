@@ -56,10 +56,13 @@ DEFAULT_DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
 
 def create_app(data_dir: str | Path | None = None) -> FastAPI:
+    use_default_dir = data_dir is None and not os.getenv("MOOSE_WALL_DATA_DIR")
     resolved_dir = Path(
         data_dir or os.getenv("MOOSE_WALL_DATA_DIR") or DEFAULT_DATA_DIR
     )
     store = CameraStore(resolved_dir)
+    if use_default_dir:
+        store.seed_if_missing(DEFAULT_DATA_DIR / "seed_cameras.json")
 
     api = FastAPI(
         title="Moose Wall Camera Onboarding API",

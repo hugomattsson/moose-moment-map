@@ -54,6 +54,7 @@ import {
   formatCompassCardinal,
   normalizeHeading,
 } from "@/lib/camera-geo";
+import { E4_JONKOPING_STRETCH } from "@/lib/e4-corridor";
 import { CompassDial } from "./CompassDial";
 import { SatelliteFovMap } from "./SatelliteFovMap";
 
@@ -68,7 +69,7 @@ export interface CameraOnboardingProps {
   onCamerasChange?: ((cameras: CameraNode[]) => void) | undefined;
 }
 
-const DEFAULT_CENTER: [number, number] = [55.7047, 13.191];
+const DEFAULT_CENTER: [number, number] = E4_JONKOPING_STRETCH.center;
 
 const DEMO_SAMPLES = [
   {

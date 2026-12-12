@@ -15,6 +15,11 @@ import {
   resolveApiBaseUrl,
   updateCamera,
 } from "@/lib/camera-api";
+import {
+  buildRoadPerimeter,
+  E4_JONKOPING_PERIMETER,
+  E4_JONKOPING_STRETCH,
+} from "@/lib/e4-corridor";
 
 describe("camera-geo", () => {
   it("normalizes headings and formats cardinal directions", () => {
@@ -110,5 +115,65 @@ describe("camera-api", () => {
     await deleteCamera("cam_001");
     const afterDelete = await listCameras();
     expect(afterDelete.cameras).toHaveLength(0);
+  });
+
+  it("seeds demo coverage cameras on first offline listCameras call", async () => {
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
+
+    const seeded = await listCameras();
+    expect(seeded.source).toBe("local");
+    expect(seeded.cameras.length).toBe(38);
+    expect(seeded.cameras[0]?.fov_polygon?.type).toBe("Polygon");
+
+    const jonkopingE4 = seeded.cameras.filter((c) => c.label.startsWith("E4 "));
+    expect(jonkopingE4.length).toBe(14);
+    for (const cam of jonkopingE4) {
+      expect(cam.lat).toBeGreaterThan(57.7);
+      expect(cam.lat).toBeLessThan(57.74);
+      expect(cam.lng).toBeGreaterThan(14.15);
+      expect(cam.lng).toBeLessThan(14.17);
+
+      // Every E4 camera and its entire FOV cone must stay set back and face away from the road
+      const ring = cam.fov_polygon?.coordinates[0] ?? [];
+      expect(ring.length).toBeGreaterThan(3);
+      for (const coord of ring) {
+        const [pLng, pLat] = coord;
+        if (pLat === undefined || pLng === undefined) continue;
+        const minDistToRoadM = Math.min(
+          ...E4_JONKOPING_STRETCH.centerline.map(
+            ([cLat, cLng]) => bearingAndDistance(pLat, pLng, cLat, cLng).distanceM,
+          ),
+        );
+        expect(minDistToRoadM).toBeGreaterThan(130);
+      }
+    }
+  });
+});
+
+describe("e4-corridor", () => {
+  it("builds a closed road perimeter offset on both sides of the E4 Jönköping centerline", () => {
+    const n = E4_JONKOPING_STRETCH.centerline.length;
+    expect(n).toBeGreaterThanOrEqual(20);
+    expect(E4_JONKOPING_PERIMETER.westEdge).toHaveLength(n);
+    expect(E4_JONKOPING_PERIMETER.eastEdge).toHaveLength(n);
+    expect(E4_JONKOPING_PERIMETER.perimeterRing).toHaveLength(2 * n + 1);
+    expect(E4_JONKOPING_PERIMETER.perimeterRing[0]).toEqual(
+      E4_JONKOPING_PERIMETER.perimeterRing[E4_JONKOPING_PERIMETER.perimeterRing.length - 1],
+    );
+
+    // West edge lies west of centerline, east edge lies east of centerline, ~30 m away
+    const mid = Math.floor(n / 2);
+    const centerPt = E4_JONKOPING_STRETCH.centerline[mid]!;
+    const westPt = E4_JONKOPING_PERIMETER.westEdge[mid]!;
+    const eastPt = E4_JONKOPING_PERIMETER.eastEdge[mid]!;
+    expect(westPt[1]).toBeLessThan(centerPt[1]);
+    expect(eastPt[1]).toBeGreaterThan(centerPt[1]);
+    expect(
+      Math.abs(
+        bearingAndDistance(centerPt[0], centerPt[1], westPt[0], westPt[1]).distanceM -
+          E4_JONKOPING_STRETCH.perimeterHalfWidthM,
+      ),
+    ).toBeLessThan(0.5);
+    expect(buildRoadPerimeter([]).perimeterRing).toHaveLength(0);
   });
 });

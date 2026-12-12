@@ -5,8 +5,9 @@ import type {
   VisionOffsetEstimate,
 } from "@/types/camera";
 import { buildFovConeGeoJson, normalizeHeading } from "@/lib/camera-geo";
+import { buildDemoCameras } from "@/lib/demo-cameras";
 
-const LOCAL_STORAGE_KEY = "moose_wall_cameras_v1";
+const LOCAL_STORAGE_KEY = "moose_wall_cameras_v3";
 
 function isJsonResponse(resp: Response): boolean {
   const ct = resp.headers.get("content-type") ?? "";
@@ -32,6 +33,21 @@ function readLocalCameras(): CameraNode[] {
     return Array.isArray(parsed) ? (parsed as CameraNode[]) : [];
   } catch {
     return [];
+  }
+}
+
+function readOrSeedLocalCameras(): CameraNode[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (raw === null) {
+      const seeded = buildDemoCameras();
+      writeLocalCameras(seeded);
+      return seeded;
+    }
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as CameraNode[]) : [];
+  } catch {
+    return buildDemoCameras();
   }
 }
 
@@ -142,7 +158,7 @@ export async function listCameras(
     writeLocalCameras(cameras);
     return { cameras, source: "api" };
   } catch {
-    return { cameras: readLocalCameras(), source: "local" };
+    return { cameras: readOrSeedLocalCameras(), source: "local" };
   }
 }
 

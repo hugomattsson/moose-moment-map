@@ -55,3 +55,6 @@ backend/data/camera_images/*
 !backend/data/raw/.gitkeep
 !backend/data/outputs/.gitkeep
 !backend/data/camera_images/.gitkeep
+
+# Local runner PIDs & logs
+.run/

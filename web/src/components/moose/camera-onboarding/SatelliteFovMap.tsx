@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import L from "leaflet";
-import { Crosshair, Layers, LocateFixed, MapPin } from "lucide-react";
+import { Crosshair, Layers, LocateFixed, MapPin, Maximize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CameraNode } from "@/types/camera";
 import {
@@ -9,6 +9,7 @@ import {
   destinationPoint,
   formatCompassCardinal,
 } from "@/lib/camera-geo";
+import { E4_JONKOPING_PERIMETER } from "@/lib/e4-corridor";
 
 interface SatelliteFovMapProps {
   lat: number;
@@ -151,7 +152,7 @@ export const SatelliteFovMap: React.FC<SatelliteFovMapProps> = ({
 
     const map = L.map(el, {
       center: [lat, lng],
-      zoom: 17,
+      zoom: 15,
       maxZoom: 19,
       zoomControl: true,
     });
@@ -178,6 +179,29 @@ export const SatelliteFovMap: React.FC<SatelliteFovMapProps> = ({
       ),
     ]).addTo(map);
     labelsLayerRef.current = roadsOverlay;
+
+    // E4 Jönköping road corridor perimeter line (framing both carriageways & verges)
+    if (E4_JONKOPING_PERIMETER.perimeterRing.length >= 3) {
+      L.polygon(E4_JONKOPING_PERIMETER.perimeterRing, {
+        color: "transparent",
+        fillColor: "#10b981",
+        fillOpacity: 0.08,
+        interactive: false,
+      }).addTo(map);
+      L.polyline(E4_JONKOPING_PERIMETER.perimeterRing, {
+        color: "#022c22",
+        weight: 5,
+        opacity: 0.65,
+        interactive: false,
+      }).addTo(map);
+      L.polyline(E4_JONKOPING_PERIMETER.perimeterRing, {
+        color: "#34d399",
+        weight: 2.5,
+        dashArray: "10 5",
+        opacity: 0.95,
+        interactive: false,
+      }).addTo(map);
+    }
 
     const regLayer = L.layerGroup().addTo(map);
     registeredLayerRef.current = regLayer;
@@ -375,6 +399,19 @@ export const SatelliteFovMap: React.FC<SatelliteFovMapProps> = ({
     mapRef.current?.flyTo([lat, lng], 17, { duration: 0.5 });
   };
 
+  const handleFitCoverage = () => {
+    const map = mapRef.current;
+    if (!map || registeredCameras.length === 0) return;
+    // Prefer cameras within ~25 km of the current pin so a distant cluster doesn't zoom out to the whole country
+    const nearby = registeredCameras.filter(
+      (c) => Math.hypot(c.lat - lat, c.lng - lng) < 0.25,
+    );
+    const targets = nearby.length > 0 ? nearby : registeredCameras;
+    const bounds = L.latLngBounds(targets.map((c) => [c.lat, c.lng] as [number, number]));
+    bounds.extend([lat, lng]);
+    map.fitBounds(bounds.pad(0.2), { maxZoom: 16, animate: true });
+  };
+
   return (
     <div className="satellite-fov-map isolate relative h-full min-h-[460px] w-full overflow-hidden rounded-xl border border-border bg-card shadow-sm">
       <div ref={containerRef} className="h-full min-h-[460px] w-full" />
@@ -421,6 +458,19 @@ export const SatelliteFovMap: React.FC<SatelliteFovMapProps> = ({
           <LocateFixed className="h-3.5 w-3.5" />
           Recenter
         </Button>
+
+        {registeredCameras.length > 0 && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={handleFitCoverage}
+            className="bg-card/95 text-foreground shadow-md backdrop-blur hover:bg-secondary"
+          >
+            <Maximize2 className="h-3.5 w-3.5" />
+            Show Coverage ({registeredCameras.length})
+          </Button>
+        )}
       </div>
 
       {/* Bottom-left Live Calibration HUD */}
