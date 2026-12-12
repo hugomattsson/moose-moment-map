@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import { useEffect, useRef } from 'react';
 import type { Observer } from '@/lib/report-capture';
-export default function ObserverMap({ observer, bearing, onChange }: { observer: Observer | null; bearing: number | null; onChange: (p: Observer) => void }) {
+export default function ObserverMap({ observer, bearing, onChange, fov = 50, range = 100 }: { fov?: number; range?: number; observer: Observer | null; bearing: number | null; onChange: (p: Observer) => void }) {
   const el = useRef<HTMLDivElement>(null); const map = useRef<L.Map | null>(null); const marker = useRef<L.Marker | null>(null); const cone = useRef<L.Polygon | null>(null); const update = useRef(onChange); update.current = onChange;
   useEffect(() => {
     if (!el.current) return;
@@ -20,8 +20,8 @@ export default function ObserverMap({ observer, bearing, onChange }: { observer:
     cone.current?.remove();
     if (bearing === null) return;
     const points: L.LatLngTuple[] = [point];
-    for (let angle = bearing - 25; angle <= bearing + 25; angle += 5) { const rad = angle * Math.PI / 180; points.push([observer.lat + Math.cos(rad) * 100 / 111320, observer.lng + Math.sin(rad) * 100 / (111320 * Math.cos(observer.lat * Math.PI / 180))]); }
+    for (let angle = bearing - fov/2; angle <= bearing + fov/2; angle += 5) { const rad = angle * Math.PI / 180; points.push([observer.lat + Math.cos(rad) * range / 111320, observer.lng + Math.sin(rad) * range / (111320 * Math.cos(observer.lat * Math.PI / 180))]); }
     cone.current = L.polygon(points, { color: 'var(--primary)', fillColor: 'var(--primary)', fillOpacity: 0.2, weight: 1 }).addTo(map.current);
-  }, [observer,bearing]);
+  }, [observer,bearing,fov,range]);
   return <div ref={el} className="observer-map" data-testid="observer-map" aria-label="Observer position map"/>;
 }

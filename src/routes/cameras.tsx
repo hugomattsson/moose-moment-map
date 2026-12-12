@@ -1,0 +1,4 @@
+import { createFileRoute,ClientOnly } from '@tanstack/react-router';
+import { lazy,Suspense } from 'react';
+const Cameras=lazy(()=>import('@/components/moose/Cameras'));
+export const Route=createFileRoute('/cameras')({head:()=>({meta:[{title:'Trail cameras · Moose Alert'},{name:'description',content:'Register your trail cameras privately and connect wildlife observations to Moose Alert.'},{property:'og:title',content:'Trail cameras · Moose Alert'},{property:'og:description',content:'Manage your own wildlife cameras securely.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:()=> <ClientOnly fallback={<div className="simple-page">Opening cameras…</div>}><Suspense fallback={<div className="simple-page">Opening cameras…</div>}><Cameras/></Suspense></ClientOnly>});

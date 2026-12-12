@@ -43,3 +43,9 @@ use the editor.
 - Cache bounded Overpass road queries by snapped visible area in TanStack Query; expose missing coverage and never treat unavailable roads as a safe route.
 - Keep drive-demo observations in component memory, labeled simulation-only and separate from Cloud writes; activate audio and location from the setup gesture.
 - Confidence is a transparent heuristic, not a calibrated probability; preserve the summed-grid 80% area rather than claiming cone intersections guarantee a precise location.
+- New verification and trail-camera endpoints are TanStack server routes, not new Edge Functions, because this app uses the modern stack.
+- Keep AI verification server-only with the typed Gateway SDK; durable per-report jobs claim once and never automatically replay failed or ambiguous inference.
+- Recompute trust in database triggers using independent reporters; ordinary clients cannot insert reports or change trust and verification fields.
+- Round private camera report coordinates before storage, suppress exact bearings and keep all camera photos private to avoid public location leakage.
+- Camera ingest tokens are generated server-side, stored only as SHA-256 hashes and displayed once to their signed-in owner.
+- Gate linked event confirmations on a safe-stop/passenger gesture, authenticated ownership checks and at most one confirmation per reporter and target report.

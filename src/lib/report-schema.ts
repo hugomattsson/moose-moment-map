@@ -1,6 +1,6 @@
 import { z } from 'zod';
 export const reportSchema = z.object({
-  id: z.uuid(), lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), accuracy_m: z.number().nonnegative().nullable(), observed_at: z.iso.datetime(),
+  position_source: z.enum(['device','exif','manual','unknown']).default('unknown'), id: z.uuid(), lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), accuracy_m: z.number().nonnegative().nullable(), observed_at: z.iso.datetime(),
   bearing_deg: z.number().min(0).lt(360).nullable(), bearing_source: z.enum(['device','exif','manual','none']),
   distance_band: z.enum(['lt25','25_75','75_150','gt150']).nullable(), moose_heading_deg: z.number().min(0).lt(360).nullable(), moose_count: z.number().int().min(1).max(3),
   source: z.enum(['photo','quick']), subject: z.enum(['moose','place']), image_path: z.string().nullable(), safe_to_report: z.literal(true),

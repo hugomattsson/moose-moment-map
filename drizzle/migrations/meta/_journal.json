@@ -15,6 +15,34 @@
       "when": 1797078152862,
       "tag": "0001_report_image_owner_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797079469233,
+      "tag": "0002_report_verification_and_camera_privacy",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797079500112,
+      "tag": "0003_camera_owner_management_and_safe_projection",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797079813656,
+      "tag": "0004_private_camera_ground_distance_grid",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797079849007,
+      "tag": "0005_camera_privacy_update_protection",
+      "breakpoints": true
     }
   ]
 }

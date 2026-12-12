@@ -31,7 +31,7 @@ export default function MapDashboard({ center = null, reported = false }: { cent
   const queryClient=useQueryClient();const {data,refetch,isFetching}=useSuspenseQuery(reportsOptions());
   const smart=useSmartMap(data.reports,areaKey,simulation?.reports??EMPTY_DEMO);
   const visibleEvents=smart.events;
-  const event=visibleEvents.find(e=>e.id===selected);
+  const event=visibleEvents.find(e=>e.id===selected || (!!selected && e.reports.some(r=>selected.split(':').includes(r.id))));
   const warning=drive&&driver?approachingWarning(driver.position,driver.heading,smart.risks):null;
   const demoRoads=useMemo(()=>smart.roads.filter(r=>turf.length(r.line)>=.3).slice(0,60),[smart.roads]);
   useEffect(()=>{

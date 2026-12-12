@@ -9,7 +9,11 @@ export const submitReport = createServerFn({ method: 'POST' }).middleware([requi
     const { data: image, error } = await context.supabase.storage.from('report-images').list(context.userId, { search: `${row.id}.jpg` });
     if (error || !image?.some(file => file.name === `${row.id}.jpg` && file.metadata?.['mimetype'] === 'image/jpeg')) throw new Error('The prepared photo was not found. Please try uploading again.');
   }
-  const { error } = await context.supabase.from('reports').upsert({ ...row, reporter_id: context.userId }, { onConflict: 'id', ignoreDuplicates: true });
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { data: existing } = await supabaseAdmin.from('reports').select('reporter_id').eq('id',row.id).maybeSingle();
+  if(existing && existing.reporter_id !== context.userId) throw new Error('This report belongs to another user.');
+  const { error } = await supabaseAdmin.from('reports').upsert({ ...row, reporter_id: context.userId }, { onConflict: 'id', ignoreDuplicates: true });
   if (error) throw new Error('The report could not be saved. Please try again.');
+  if(row.image_path){const {verifyReport}=await import('./verify-report.server');await verifyReport(row.id);}
   return { id: row.id, lat: row.lat, lng: row.lng };
 });

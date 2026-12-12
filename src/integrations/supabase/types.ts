@@ -60,13 +60,55 @@ export type Database = {
         }
         Relationships: []
       }
+      report_verification_jobs: {
+        Row: {
+          created_at: string
+          error_code: string | null
+          finished_at: string | null
+          report_id: string
+          started_at: string | null
+          state: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          error_code?: string | null
+          finished_at?: string | null
+          report_id: string
+          started_at?: string | null
+          state?: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          error_code?: string | null
+          finished_at?: string | null
+          report_id?: string
+          started_at?: string | null
+          state?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_verification_jobs_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: true
+            referencedRelation: "reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reports: {
         Row: {
           accuracy_m: number | null
           ai_confidence: number | null
+          ai_moose_count: number | null
+          ai_moose_present: boolean | null
           bearing_deg: number | null
           bearing_source: string
           camera_id: string | null
+          confirms_report_id: string | null
           created_at: string
           distance_band: string | null
           id: string
@@ -76,19 +118,30 @@ export type Database = {
           moose_count: number
           moose_heading_deg: number | null
           observed_at: string
+          observer_fov_deg: number | null
+          observer_range_m: number | null
+          people_visible: boolean | null
+          plates_visible: boolean | null
+          position_source: string
           reporter_id: string | null
           source: string
           status: string
           subject: string
           trust_score: number
+          verification_status: string
+          verified_at: string | null
+          report_trust: number | null
         }
-        ComputedFields: never
+        ComputedFields: "report_trust"
         Insert: {
           accuracy_m?: number | null
           ai_confidence?: number | null
+          ai_moose_count?: number | null
+          ai_moose_present?: boolean | null
           bearing_deg?: number | null
           bearing_source?: string
           camera_id?: string | null
+          confirms_report_id?: string | null
           created_at?: string
           distance_band?: string | null
           id?: string
@@ -98,18 +151,28 @@ export type Database = {
           moose_count?: number
           moose_heading_deg?: number | null
           observed_at?: string
+          observer_fov_deg?: number | null
+          observer_range_m?: number | null
+          people_visible?: boolean | null
+          plates_visible?: boolean | null
+          position_source?: string
           reporter_id?: string | null
           source?: string
           status?: string
           subject?: string
           trust_score?: number
+          verification_status?: string
+          verified_at?: string | null
         }
         Update: {
           accuracy_m?: number | null
           ai_confidence?: number | null
+          ai_moose_count?: number | null
+          ai_moose_present?: boolean | null
           bearing_deg?: number | null
           bearing_source?: string
           camera_id?: string | null
+          confirms_report_id?: string | null
           created_at?: string
           distance_band?: string | null
           id?: string
@@ -119,11 +182,18 @@ export type Database = {
           moose_count?: number
           moose_heading_deg?: number | null
           observed_at?: string
+          observer_fov_deg?: number | null
+          observer_range_m?: number | null
+          people_visible?: boolean | null
+          plates_visible?: boolean | null
+          position_source?: string
           reporter_id?: string | null
           source?: string
           status?: string
           subject?: string
           trust_score?: number
+          verification_status?: string
+          verified_at?: string | null
         }
         Relationships: [
           {
@@ -133,14 +203,49 @@ export type Database = {
             referencedRelation: "cameras"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "reports_confirms_report_id_fkey"
+            columns: ["confirms_report_id"]
+            isOneToOne: false
+            referencedRelation: "reports"
+            referencedColumns: ["id"]
+          },
         ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
+      report_trust: {
+        Args: {
+          _r: Omit<
+            Database["public"]["Tables"]["reports"]["Row"],
+            Database["public"]["Tables"]["reports"]["ComputedFields"]
+          >
+        }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never

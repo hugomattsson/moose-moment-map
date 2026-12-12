@@ -19,3 +19,12 @@
 - [x] Verify unit rules and desktop/mobile map behaviour.
 
 - [ ] Confirm public Overpass availability from the published app: this preview’s browser requests timed out; controlled road-response checks pass and the map handles unavailable coverage.
+
+## Verification and cameras
+- [x] Add secure AI verification and server-controlled trust rules.
+- [x] Add safe linked event confirmations and driver trust filtering.
+- [x] Add camera registration and token-authenticated ingestion with private-location protection.
+- [x] Test verification, access rules, confirmations, and camera privacy.
+- [x] Apply owner-only camera registration and management (no admin approval).
+
+- [ ] Publish these changes so the automatic image-insert callback reaches the new verification endpoint; inline report and camera verification passed in preview.

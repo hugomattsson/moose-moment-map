@@ -7,20 +7,22 @@ export type MooseEvent = { id: string; reports: Sighting[]; position: Coordinate
 export const headingDifference = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
 export const observationWeight = (r: Sighting, now: number) => Math.max(0, Math.min(1, r.trust_score)) * Math.exp(-Math.max(0, (now - Date.parse(r.observed_at)) / 60000) / 30);
 export function observationRange(r: Sighting): [number, number] {
+  if(r.source==='trailcam'&&r.observer_range_m) return [0,r.bearing_deg===null?Math.max(500,r.observer_range_m):r.observer_range_m];
   if (r.bearing_deg === null) return [0, r.subject === 'place' || r.source === 'quick' ? 250 : 150];
   switch (r.distance_band) { case 'lt25': return [0, 25]; case '25_75': return [25, 75]; case '75_150': return [75, 150]; case 'gt150': return [150, 350]; default: return [10, 150]; }
 }
+export function observationHalfAngle(r:Sighting){return r.source==='trailcam'&&r.observer_fov_deg?Math.max(5,Math.min(80,r.observer_fov_deg/2)):20;}
 export function observationArea(r: Sighting): Feature<Polygon> {
-  const origin: Coordinate = [r.lng, r.lat]; const [min, max] = observationRange(r);
+  const origin: Coordinate = [r.lng, r.lat]; const [min, max] = observationRange(r); const halfAngle=observationHalfAngle(r);
   if (r.bearing_deg === null) return turf.circle(origin, max / 1000, { steps: 48 });
   const ring: Position[] = [];
-  for (let angle = -20; angle <= 20; angle += 2) ring.push(turf.destination(origin, max / 1000, r.bearing_deg + angle).geometry.coordinates);
-  for (let angle = 20; angle >= -20; angle -= 2) ring.push(min ? turf.destination(origin, min / 1000, r.bearing_deg + angle).geometry.coordinates : origin);
+  for (let angle = -halfAngle; angle <= halfAngle; angle += 2) ring.push(turf.destination(origin, max / 1000, r.bearing_deg + angle).geometry.coordinates);
+  for (let angle = halfAngle; angle >= -halfAngle; angle -= 2) ring.push(min ? turf.destination(origin, min / 1000, r.bearing_deg + angle).geometry.coordinates : origin);
   ring.push(ring[0]!); return turf.polygon([ring]);
 }
 export function groupObservations(reports: Sighting[], now: number): Sighting[][] {
   const groups: Sighting[][] = [];
-  const active = reports.filter(r => r.status === 'active' && Number.isFinite(r.lat) && Number.isFinite(r.lng) && Date.parse(r.observed_at) <= now && now - Date.parse(r.observed_at) < 3600000).sort((a, b) => Date.parse(a.observed_at) - Date.parse(b.observed_at) || a.id.localeCompare(b.id));
+  const active = reports.filter(r => r.status === 'active' && r.trust_score >= .2 && Number.isFinite(r.lat) && Number.isFinite(r.lng) && Date.parse(r.observed_at) <= now && now - Date.parse(r.observed_at) < 3600000).sort((a, b) => Date.parse(a.observed_at) - Date.parse(b.observed_at) || a.id.localeCompare(b.id));
   for (const r of active) {
     // Complete-link groups prevent a chain of observations becoming a many-kilometre event.
     const group = groups.find(g => g.every(other => Math.abs(Date.parse(other.observed_at) - Date.parse(r.observed_at)) <= 1200000 && turf.distance([r.lng, r.lat], [other.lng, other.lat]) <= 1));
@@ -42,8 +44,8 @@ function grid(reports: Sighting[], now: number) {
       const d = turf.distance([r.lng, r.lat], p) * 1000;
       if (d < min || d > max) continue;
       const delta = r.bearing_deg === null || d < .01 ? 0 : headingDifference(turf.bearing([r.lng, r.lat], p), r.bearing_deg);
-      if (delta > 20) continue;
-      const strength = r.bearing_deg === null ? .2 + .8 * (1 - d / max) : .15 + .85 * Math.pow(Math.cos(delta / 20 * Math.PI / 2), 2);
+      const halfAngle=observationHalfAngle(r);if (delta > halfAngle) continue;
+      const strength = r.bearing_deg === null ? .2 + .8 * (1 - d / max) : .15 + .85 * Math.pow(Math.cos(delta / halfAngle * Math.PI / 2), 2);
       const cell = cells.get(key) ?? { x, y, p, value: 0, supports: [] };
       cell.value += weight * strength; cell.supports.push(r); cells.set(key, cell);
     }

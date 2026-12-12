@@ -1,0 +1,3 @@
+CREATE FUNCTION public.apply_camera_privacy_change() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF NEW.is_public_location IS FALSE AND (OLD.is_public_location IS TRUE OR NEW.lat IS DISTINCT FROM OLD.lat OR NEW.lng IS DISTINCT FROM OLD.lng) THEN UPDATE public.reports SET lat=lat WHERE camera_id=NEW.id; END IF; RETURN NEW; END; $$;
+REVOKE EXECUTE ON FUNCTION public.apply_camera_privacy_change() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER apply_camera_privacy_change AFTER UPDATE OF is_public_location,lat,lng ON public.cameras FOR EACH ROW EXECUTE FUNCTION public.apply_camera_privacy_change();
