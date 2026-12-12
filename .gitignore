@@ -30,3 +30,28 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Python backend
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Backend model weights & runtime data
+*.pt
+*.pth
+*.onnx
+*.engine
+*.weights
+backend/data/cameras.json
+backend/data/raw/*
+backend/data/outputs/*
+backend/data/camera_images/*
+!backend/data/raw/.gitkeep
+!backend/data/outputs/.gitkeep
+!backend/data/camera_images/.gitkeep

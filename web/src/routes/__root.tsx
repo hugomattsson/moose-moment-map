@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { AnonSessionProvider } from "@/lib/use-anon-session";
 import { Header } from "@/components/moose/Header";
+import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -132,9 +133,10 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AnonSessionProvider>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Header />
-      <Outlet />
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Header />
+        <Outlet />
+        <Toaster richColors position="top-right" />
       </AnonSessionProvider>
     </QueryClientProvider>
   );

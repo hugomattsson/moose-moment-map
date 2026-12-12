@@ -15,4 +15,22 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    server: {
+      proxy: {
+        "/api/health": {
+          target: "http://127.0.0.1:8000",
+          changeOrigin: true,
+        },
+        "/api/cameras": {
+          target: "http://127.0.0.1:8000",
+          changeOrigin: true,
+        },
+        "/api/geo": {
+          target: "http://127.0.0.1:8000",
+          changeOrigin: true,
+        },
+      },
+    },
+  },
 });
