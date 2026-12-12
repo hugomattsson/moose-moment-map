@@ -586,3 +586,17 @@ input::placeholder,textarea::placeholder { color:var(--subtle); }
 @media(max-width:768px) { .map-layout .drive-banner { bottom:76px; } .map-layout .drive-banner.has-warning { top:150px; } .map-layout .drive-banner.has-warning h1 { font-size:28px; } }
 .step-card .step-icon { display:block; margin-top:18px; color:var(--primary); }
 .step-card p { font-size:14px; line-height:1.55; }
+
+/* Phones: map buttons in one swipeable row and a slimmer legend, so the map itself stays visible. */
+@media(max-width:768px) {
+  .smart-map-actions { flex-wrap:nowrap; overflow-x:auto; max-width:calc(100% - 30px); right:15px; padding-bottom:4px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .smart-map-actions::-webkit-scrollbar { display:none; }
+  .smart-map-actions button { flex:none; white-space:nowrap; }
+  .map-controls { top:160px; }
+  .smart-legend { flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; scrollbar-width:none; }
+  .smart-legend::-webkit-scrollbar { display:none; }
+  /* Drive warning at the bottom on phones, so it never hides the road ahead. */
+  .map-layout .drive-banner.has-warning { top:auto; bottom:84px; padding:16px 18px; }
+  .map-layout .drive-banner.has-warning>svg { width:40px; height:40px; }
+  .map-layout .drive-banner.has-warning h1 { font-size:26px; }
+}

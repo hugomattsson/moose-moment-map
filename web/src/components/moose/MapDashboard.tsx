@@ -192,7 +192,8 @@ export default function MapDashboard({ center = null, reported = false }: { cent
       simPoint.current = { position: point.position, heading: smooth };
       const instance = map.current?.getMap();
       if (instance) {
-        instance.jumpTo({ center: point.position, bearing: smooth, pitch: 60, zoom: 16.3 });
+        // Keep the car in the lower part of the screen so more road ahead is visible.
+        instance.jumpTo({ center: point.position, bearing: smooth, pitch: 60, zoom: 16.3, padding: { top: Math.round(instance.getContainer().clientHeight * .35), bottom: 0, left: 0, right: 0 } });
         const source = instance.getSource('car-3d') as { setData?: (data: unknown) => void } | undefined;
         source?.setData?.(collection(carModel(point.position, smooth)));
       }
@@ -201,7 +202,7 @@ export default function MapDashboard({ center = null, reported = false }: { cent
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(frame); simPoint.current = null; };
+    return () => { cancelAnimationFrame(frame); simPoint.current = null; map.current?.getMap().setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); };
   }, [simulation]);
   useEffect(() => {
     if (driver && drive && !simulation) map.current?.easeTo({ center: driver.position, zoom: 16, bearing: routeGuidanceHeading ?? driver.heading ?? map.current.getBearing(), pitch: 60, duration: 900 });
