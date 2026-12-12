@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Model weights & caches
+*.pt
+*.pth
+*.onnx
+*.engine
+*.weights
+models/
+weights/
+
+# Media & generated outputs
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.jsonl
+data/raw/*
+data/outputs/*
+!data/raw/.gitkeep
+!data/outputs/.gitkeep
+
+# Frontend
+web/node_modules/
+web/dist/
+
+# OS & editor
+.DS_Store
+.vscode/
+.idea/
