@@ -20,7 +20,7 @@ Prefer working locally? You need Node.js and npm — [install with nvm](https://
 
 ```sh
 git clone <this-repository-url>
-cd <repository-name>
+cd <repository-name>/web
 npm i
 npm run dev
 ```
