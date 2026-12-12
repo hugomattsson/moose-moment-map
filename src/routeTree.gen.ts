@@ -15,7 +15,6 @@ import { Route as CamerasRouteImport } from './routes/cameras'
 import { Route as DetectorRouteImport } from './routes/detector'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as ReportRouteImport } from './routes/report'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ApiPublicTrailcamIngestRouteImport } from './routes/api/public/trailcam-ingest'
 import { Route as ApiPublicVerifyReportRouteImport } from './routes/api/public/verify-report'
 
@@ -49,11 +48,6 @@ const ReportRoute = ReportRouteImport.update({
   path: '/report',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicTrailcamIngestRoute = ApiPublicTrailcamIngestRouteImport.update({
   id: '/api/public/trailcam-ingest',
   path: '/api/public/trailcam-ingest',
@@ -72,7 +66,6 @@ export interface FileRoutesByFullPath {
   '/detector': typeof DetectorRoute
   '/onboarding': typeof OnboardingRoute
   '/report': typeof ReportRoute
-  '/reset-password': typeof ResetPasswordRoute
   '/api/public/trailcam-ingest': typeof ApiPublicTrailcamIngestRoute
   '/api/public/verify-report': typeof ApiPublicVerifyReportRoute
 }
@@ -83,7 +76,6 @@ export interface FileRoutesByTo {
   '/detector': typeof DetectorRoute
   '/onboarding': typeof OnboardingRoute
   '/report': typeof ReportRoute
-  '/reset-password': typeof ResetPasswordRoute
   '/api/public/trailcam-ingest': typeof ApiPublicTrailcamIngestRoute
   '/api/public/verify-report': typeof ApiPublicVerifyReportRoute
 }
@@ -95,7 +87,6 @@ export interface FileRoutesById {
   '/detector': typeof DetectorRoute
   '/onboarding': typeof OnboardingRoute
   '/report': typeof ReportRoute
-  '/reset-password': typeof ResetPasswordRoute
   '/api/public/trailcam-ingest': typeof ApiPublicTrailcamIngestRoute
   '/api/public/verify-report': typeof ApiPublicVerifyReportRoute
 }
@@ -108,7 +99,6 @@ export interface FileRouteTypes {
     | '/detector'
     | '/onboarding'
     | '/report'
-    | '/reset-password'
     | '/api/public/trailcam-ingest'
     | '/api/public/verify-report'
   fileRoutesByTo: FileRoutesByTo
@@ -119,7 +109,6 @@ export interface FileRouteTypes {
     | '/detector'
     | '/onboarding'
     | '/report'
-    | '/reset-password'
     | '/api/public/trailcam-ingest'
     | '/api/public/verify-report'
   id:
@@ -130,7 +119,6 @@ export interface FileRouteTypes {
     | '/detector'
     | '/onboarding'
     | '/report'
-    | '/reset-password'
     | '/api/public/trailcam-ingest'
     | '/api/public/verify-report'
   fileRoutesById: FileRoutesById
@@ -142,7 +130,6 @@ export interface RootRouteChildren {
   DetectorRoute: typeof DetectorRoute
   OnboardingRoute: typeof OnboardingRoute
   ReportRoute: typeof ReportRoute
-  ResetPasswordRoute: typeof ResetPasswordRoute
   ApiPublicTrailcamIngestRoute: typeof ApiPublicTrailcamIngestRoute
   ApiPublicVerifyReportRoute: typeof ApiPublicVerifyReportRoute
 }
@@ -191,13 +178,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/trailcam-ingest': {
       id: '/api/public/trailcam-ingest'
       path: '/api/public/trailcam-ingest'
@@ -222,7 +202,6 @@ const rootRouteChildren: RootRouteChildren = {
   DetectorRoute: DetectorRoute,
   OnboardingRoute: OnboardingRoute,
   ReportRoute: ReportRoute,
-  ResetPasswordRoute: ResetPasswordRoute,
   ApiPublicTrailcamIngestRoute: ApiPublicTrailcamIngestRoute,
   ApiPublicVerifyReportRoute: ApiPublicVerifyReportRoute,
 }

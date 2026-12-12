@@ -3,12 +3,12 @@
 - [x] Set up Cloud reports, future cameras, image storage and realtime.
 - [x] Add installable app manifest and icons.
 - [x] Verify map interactions, onboarding and Cloud access rules.
-- [x] Resolve reporting access: user chose email/password sign-in; no profiles.
+- [x] Use silent anonymous browser sessions; no profiles or visible account screens.
 
 ## Reporting flow
 - [x] Build safety, camera/EXIF capture and optional details with editable map.
 - [x] Add metadata-free upload, validated report save, confirmation and centered map return.
-- [x] Enable email sign-in, signup confirmation and password reset.
+- [x] Remove email forms and the password-reset page.
 - [x] Test safety, metadata selection, image sanitization and report flow.
 
 ## Smart map
@@ -28,3 +28,7 @@
 - [x] Apply owner-only camera registration and management (no admin approval).
 
 - [ ] Publish these changes so the automatic image-insert callback reaches the new verification endpoint; inline report and camera verification passed in preview.
+
+## Silent browser sessions
+- [x] Remove visible account screens and use one silent session provider.
+- [x] Verify fresh-browser quick/photo reports, independent event confirmation, camera isolation, and retry without losing details.

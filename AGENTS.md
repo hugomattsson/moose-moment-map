@@ -34,7 +34,7 @@ use the editor.
 - Read public sightings with a publishable-key server function and explicit safe projections; never expose camera ingest tokens.
 - Keep recent sightings in TanStack Query and invalidate through a cleaned-up, debounced realtime subscription; expiry is derived from timestamps.
 - Keep installability manifest-only without service workers because offline use is not required.
-- Never seed fabricated wildlife sightings. Report writes require a verified Cloud session and validated server input; trust and ownership are server-controlled.
+- Never seed fabricated wildlife sightings. Report writes require a Cloud session, created silently via anonymous sign-in; the app never shows login UI. Validate server input; trust and ownership are server-controlled.
 - Share attributed wildlife context figures and source links through WildlifeStats so About and onboarding stay consistent.
 
 - Keep report capture and direction rules in report-capture; canvas-export photos before Cloud upload to remove metadata and bound dimensions.
@@ -47,5 +47,6 @@ use the editor.
 - Keep AI verification server-only with the typed Gateway SDK; durable per-report jobs claim once and never automatically replay failed or ambiguous inference.
 - Recompute trust in database triggers using independent reporters; ordinary clients cannot insert reports or change trust and verification fields.
 - Round private camera report coordinates before storage, suppress exact bearings and keep all camera photos private to avoid public location leakage.
-- Camera ingest tokens are generated server-side, stored only as SHA-256 hashes and displayed once to their signed-in owner.
+- Camera ingest tokens are generated server-side, stored only as SHA-256 hashes and displayed once to their browser-session owner.
+- Mount AnonSessionProvider once in the root; share session readiness and retry feedback without per-page auth subscriptions so ownership remains per browser.
 - Gate linked event confirmations on a safe-stop/passenger gesture, authenticated ownership checks and at most one confirmation per reporter and target report.

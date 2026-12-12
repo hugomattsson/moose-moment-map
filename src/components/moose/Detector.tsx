@@ -38,7 +38,7 @@ interface CachedAnalysis {
 }
 
 const DEFAULT_API =
-  (import.meta.env.VITE_DETECTOR_API_URL as string | undefined)?.replace(/\/$/, '') ||
+  (import.meta.env['VITE_DETECTOR_API_URL'] as string | undefined)?.replace(/\/$/, '') ||
   'http://127.0.0.1:8000';
 
 function ptsToSvg(pts: [number, number][]): string {
@@ -175,7 +175,7 @@ export default function Detector() {
                     ...s,
                     saved_zone: {
                       road_polygon: poly,
-                      buffer_polygon: bufPoly ?? s.saved_zone.buffer_polygon,
+                      ...(bufPoly ?? s.saved_zone.buffer_polygon ? { buffer_polygon: bufPoly ?? s.saved_zone.buffer_polygon! } : {}),
                       buffer_m: buf,
                       road_width_m: rw,
                     },
@@ -351,7 +351,7 @@ export default function Detector() {
         const pre = new Image();
         pre.src = `${apiBase}${s.image_url}`;
       }
-      if (list.length > 0) {
+      if (list[0]) {
         await selectSample(list[0]);
       }
     } catch {
@@ -1096,7 +1096,7 @@ export default function Detector() {
                 {[
                   ['MDV6b-yolov9c.pt', 'Accurate', 'YOLOv9c'],
                   ['MDV6-yolov10n.pt', 'Fast', 'YOLOv10n'],
-                ].map(([val, title, sub]) => (
+                ].map(([val, title, sub]) => val ? (
                   <button
                     key={val}
                     type="button"
@@ -1117,7 +1117,7 @@ export default function Detector() {
                     <div className="text-xs font-semibold">{title}</div>
                     <div className="text-[10px] opacity-75">{sub}</div>
                   </button>
-                ))}
+                ) : null)}
               </div>
 
               <div className="mb-3">
