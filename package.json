@@ -11,5 +11,13 @@
     "build:dev": "cd web && vite build --mode development",
     "test": "cd web && vitest run",
     "lint": "cd web && eslint ."
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "devDependencies": {
+    "drizzle-kit": "0.x",
+    "drizzle-orm": "0.x",
+    "postgres": "^4.3.0"
   }
 }
