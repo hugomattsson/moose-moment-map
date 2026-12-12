@@ -51,7 +51,35 @@ export function roadsFromTileFeatures(lines: TileFeature[], names: TileFeature[]
       roads.push({id:`tile-${roads.length}`,name:label?.name??CLASS_LABEL[cls]??'Road',line});
     }
   }
-  return roads;
+  return stitchRoads(roads);
+}
+// Vector tiles cut roads at tile edges. Join pieces with the same name whose ends meet (within ~3 m)
+// so demo drives and risk stretches follow whole roads instead of short fragments.
+export function stitchRoads(roads: Road[]): Road[] {
+  const near=(a: number[], b: number[]) => Math.abs(a[0]!-b[0]!)<.00005&&Math.abs(a[1]!-b[1]!)<.00003;
+  const groups=new Map<string,Coordinate[][]>();
+  for (const road of roads) { const list=groups.get(road.name)??[]; list.push(road.line.geometry.coordinates as Coordinate[]); groups.set(road.name,list); }
+  const out: Road[]=[];
+  for (const [name,pieces] of groups) {
+    const pool=pieces.map(p=>[...p]);
+    while (pool.length) {
+      let line=pool.pop()!; let grew=true;
+      while (grew) {
+        grew=false;
+        for (let i=0;i<pool.length;i++) {
+          const p=pool[i]!; const start=line[0]!, end=line[line.length-1]!;
+          if (near(end,p[0]!)) line=[...line,...p.slice(1)];
+          else if (near(end,p[p.length-1]!)) line=[...line,...[...p].reverse().slice(1)];
+          else if (near(start,p[p.length-1]!)) line=[...p.slice(0,-1),...line];
+          else if (near(start,p[0]!)) line=[...[...p].reverse().slice(0,-1),...line];
+          else continue;
+          pool.splice(i,1); grew=true; break;
+        }
+      }
+      out.push({id:`tile-${out.length}`,name,line:turf.lineString(line)});
+    }
+  }
+  return out;
 }
 export function buildRiskRoads(events: MooseEvent[], roads: Road[]): RiskRoad[] {
   const risks: RiskRoad[]=[];
