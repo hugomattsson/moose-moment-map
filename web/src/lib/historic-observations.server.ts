@@ -8,7 +8,7 @@ type CacheClient = SupabaseClient<any>;
 
 async function fetchJson(url: string, signal?: AbortSignal): Promise<unknown> {
   const response = await fetch(url, {
-    headers: { Accept: 'application/json', 'User-Agent': 'MooseAlert/1.0 (wildlife safety map)' },
+    headers: { Accept: 'application/json', 'User-Agent': 'MooseWall/1.0 (wildlife safety map)' },
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
   });
   if (!response.ok) throw new Error(`Observation provider returned ${response.status}`);

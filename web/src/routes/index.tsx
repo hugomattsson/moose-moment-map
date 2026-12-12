@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { reportsOptions } from '@/lib/reports';
 const MapDashboard = lazy(() => import('@/components/moose/MapDashboard'));
 export const Route = createFileRoute('/')({
-  head: () => ({ meta: [{ title: 'Moose Alert · Live wildlife map' }, { name: 'description', content: 'Community-powered moose sightings for a safer journey. Explore the live map and stay aware on the road.' }, { property: 'og:title', content: 'Moose Alert · Live wildlife map' }, { property: 'og:description', content: 'A little awareness. A safer journey.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
+  head: () => ({ meta: [{ title: 'MooseWall · Live wildlife map' }, { name: 'description', content: 'Community-powered moose sightings for a safer journey. Explore the live map and stay aware on the road.' }, { property: 'og:title', content: 'MooseWall · Live wildlife map' }, { property: 'og:description', content: 'A little awareness. A safer journey.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
   validateSearch: z.object({ lat: z.number().optional(), lng: z.number().optional(), reported: z.string().optional() }),
   loader: ({ context }) => context.queryClient.ensureQueryData(reportsOptions()),
   errorComponent: () => <div className="simple-page"><h1>The map couldn’t load</h1><p>Please refresh to try again.</p></div>,

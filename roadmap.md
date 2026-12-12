@@ -1,4 +1,4 @@
-# Moose Alert
+# MooseWall
 - [x] Build map, onboarding, report placeholder and about pages.
 - [x] Set up Cloud reports, future cameras, image storage and realtime.
 - [x] Add installable app manifest and icons.

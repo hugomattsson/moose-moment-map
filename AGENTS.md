@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## App architecture
+- Use MooseWall consistently for visible branding, metadata and installable-app names; preserve existing URLs and storage identifiers to avoid breaking integrations and returning-user preferences.
 - Keep Detector requests on its hardcoded API base with a read-only address display; environment overrides and user edits must not redirect detection requests.
 - Keep visual styling aligned with MooseWall through shared midnight/amber semantic tokens, Inter/Space Grotesk typography and small-radius controls; preserve distinct safety-risk colors and feature logic.
 - Keep MapLibre and react-map-gl/maplibre imports in lazy browser maps behind ClientOnly; configure its Vite worker URL before map creation and use the keyless OpenFreeMap Liberty style.

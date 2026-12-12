@@ -1,4 +1,4 @@
-# Moose Moment Map
+# MooseWall
 
 Use Lovable Cloud as the backend (database, storage, auth, realtime).
 

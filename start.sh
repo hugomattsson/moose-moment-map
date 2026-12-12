@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Moose Moment Map — local all-in-one runner
+# MooseWall — local all-in-one runner
 # Starts:
 #   1. Camera Onboarding API (backend/)             -> http://127.0.0.1:8000
 #   2. MegaDetector V6 API   (invisible-moose-wall/) -> http://127.0.0.1:8001
@@ -35,7 +35,7 @@ fi
 
 usage() {
   cat <<EOF
-${C_BOLD}Moose Moment Map — Local Runner${C_RESET}
+${C_BOLD}MooseWall — Local Runner${C_RESET}
 
 Usage:
   ./start.sh [command] [options]
@@ -302,7 +302,7 @@ start_service() {
   printf "%s %s\n" "$label" "$svc_pid" >> "$PID_FILE"
 }
 
-log_info "Starting Moose Moment Map services..."
+log_info "Starting MooseWall services..."
 echo "  • Camera Onboarding API : http://127.0.0.1:${CAMERA_PORT} (docs: /docs)"
 if [ "$NO_DETECTOR" -eq 0 ]; then
   echo "  • MegaDetector V6 API   : http://127.0.0.1:${DETECTOR_PORT}"

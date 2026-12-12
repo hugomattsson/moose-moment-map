@@ -84,10 +84,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Moose Alert" },
+      { title: "MooseWall" },
       { name: "description", content: "Community-powered wildlife awareness for safer roads." },
-      { name: "author", content: "Moose Alert" },
-      { property: "og:title", content: "Moose Alert" },
+      { name: "author", content: "MooseWall" },
+      { property: "og:title", content: "MooseWall" },
       { property: "og:description", content: "Community-powered wildlife awareness for safer roads." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
