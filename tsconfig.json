@@ -1,0 +1,5 @@
+{
+  "extends": "./web/tsconfig.json",
+  "include": ["web/src/**/*.ts", "web/src/**/*.tsx", "web/vite.config.ts", "web/vitest.config.ts"],
+  "compilerOptions": { "paths": { "@/*": ["./web/src/*"] } }
+}

@@ -8,7 +8,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
-@import "leaflet/dist/leaflet.css";
+@import "maplibre-gl/dist/maplibre-gl.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -233,10 +233,9 @@ h1, h2, h3 { font-family: var(--font-display); }
 .sidebar-bottom { display: flex; align-items: center; gap: 10px; padding: 22px 0; border-top: 1px solid var(--border); margin-top: auto; color: var(--muted-foreground); font-size: 10px; line-height: 1.6; }
 .sidebar-bottom a { margin-left: auto; color: var(--muted-foreground); padding: 10px; }
 .map-panel { position: relative; overflow: hidden; background: var(--map-background); }
-.leaflet-map { width: 100%; height: 100%; z-index: 0; font-family: var(--font-sans); }
-.leaflet-container { background: var(--map-background); }
-.leaflet-tile-pane { filter: saturate(.64); }
-.leaflet-control-attribution { font-size: 9px !important; }
+.vector-map { width: 100%; height: 100%; z-index: 0; font-family: var(--font-sans); }
+.maplibregl-map { background: var(--map-background); font-family: var(--font-sans); }
+.maplibregl-ctrl-attrib { font-size: 9px; }
 .map-top-card { position: absolute; z-index: 500; top: 24px; left: 24px; right: 24px; display: flex; align-items: center; gap: 12px; max-width: 465px; padding: 15px 18px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow-soft); }
 .map-top-icon { display: grid; place-items: center; width: 37px; height: 37px; border-radius: 10px; color: var(--primary); background: var(--secondary); }
 .map-top-card strong { display: block; font-size: 13px; font-weight: 600; }
@@ -448,8 +447,13 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .smart-legend span { display:flex; align-items:center; gap:5px; font-size:10px; }.smart-legend i { width:16px; height:5px; border-radius:6px; }
 .risk-high { --risk:var(--risk-high); }.risk-medium { --risk:var(--risk-medium); }.risk-low { --risk:var(--risk-low); }.smart-legend i { background:var(--risk); }.probability-key { color:var(--muted-foreground); }
 .moose-event-icon { background:var(--primary); color:var(--primary-foreground); border:2px solid var(--card); border-radius:50%; box-shadow:var(--shadow-soft); display:grid; place-items:center; }.moose-event-icon svg { width:36px; height:36px; }
+.moose-event-icon { width:42px; height:42px; cursor:pointer; position:relative; }
+.moose-event-icon.is-fresh::after { content:''; position:absolute; inset:-5px; border:2px solid var(--warning); border-radius:50%; animation:moose-pulse 2s ease-out infinite; pointer-events:none; }
+@keyframes moose-pulse { from { transform:scale(.9);opacity:.8; } to { transform:scale(1.6);opacity:0; } }
+@media(prefers-reduced-motion:reduce) { .moose-event-icon.is-fresh::after { animation:none; } }
+.map-status { position:absolute;z-index:500;left:24px;bottom:300px;max-width:320px;padding:12px;border-radius:10px;background:var(--card);color:var(--primary);font-size:12px; }
 .movement-arrow { color:var(--primary); font-size:28px; font-weight:800; text-align:center; }.movement-arrow span { display:block; }
-.driver-dot { border:3px solid var(--card); border-radius:50%; background:var(--location); box-shadow:0 0 0 6px color-mix(in oklch,var(--location) 20%,transparent); }.demo-car { font-size:27px; background:var(--card); width:36px!important;height:36px!important; }
+.driver-dot { width:24px;height:24px;border:3px solid var(--card); border-radius:50%; background:var(--location); box-shadow:0 0 0 6px color-mix(in oklch,var(--location) 20%,transparent); }.demo-car { font-size:27px; background:var(--card); width:36px!important;height:36px!important; }
 .smart-map-bottom { position:absolute; z-index:500; bottom:24px; left:24px; right:24px; display:flex; flex-direction:column; align-items:stretch; gap:12px; max-width:610px; margin:auto; }
 .smart-map-bottom .report-button { min-width:0; padding:12px 18px; border-radius:12px; }.smart-map-bottom .report-button span { font-size:15px; }.smart-map-bottom .report-button>svg:first-child { width:29px;height:29px; }
 .warning-sheet { background:var(--card); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow-soft); overflow:hidden; }.warning-sheet-toggle { width:100%; min-height:48px; display:flex; align-items:center; gap:9px; border:0; padding:12px 16px; background:var(--card); color:var(--primary); text-align:left; font-size:12px; }.warning-sheet-toggle span { border-radius:20px; padding:3px 8px; background:var(--secondary); }.warning-sheet-toggle svg:last-child { margin-left:auto; }
@@ -467,10 +471,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .cameras-page { max-width:1080px;margin:0 auto;padding:30px 28px 60px; }.cameras-page .back-link { margin-bottom:25px; }.cameras-page h1 { font-size:38px;letter-spacing:-1.2px;margin:18px 0; }.cameras-page>p { color:var(--muted-foreground);font-size:14px;line-height:1.9;max-width:600px; }.camera-columns { display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px;margin-top:35px; }.camera-register,.camera-list { padding:24px;border:1px solid var(--border);border-radius:16px;background:var(--card); }.camera-columns h2 { font-size:20px;margin-bottom:20px; }.camera-register label:not(.safe-confirm) { display:block;font-size:12px;font-weight:600;margin:14px 0; }.camera-register input:not([type=checkbox]) { display:block;width:100%;min-height:45px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--background);margin-top:7px; }.camera-numbers { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px; }.camera-list article { padding:20px 0;border-top:1px solid var(--border); }.camera-list h3 { font-size:16px;margin:12px 0; }.camera-list p,.camera-list small { display:block;color:var(--muted-foreground);font-size:12px;line-height:1.8; }.camera-list button { margin-top:14px; }.camera-token { padding:18px;border-radius:12px;background:var(--secondary);margin-top:20px; }.camera-token h3 { font-size:15px; }.camera-token p { font-size:11px;line-height:1.8;margin-top:12px;overflow-wrap:anywhere; }.camera-token code { font-size:10px; }.camera-register .observer-map { height:300px; }
 @media(max-width:768px) { .camera-columns { grid-template-columns:1fr; }.cameras-page { padding:24px 18px; }.cameras-page h1 { font-size:30px; }.camera-register,.camera-list { padding:18px; }.camera-numbers { grid-template-columns:1fr; }.app-header nav { gap:12px;font-size:10px; } }
 
-/* Satellite camera onboarding map overrides */
-.satellite-fov-map .leaflet-tile-pane {
-  filter: none;
-}
+/* Satellite camera onboarding marker controls */
 .camera-pin-icon,
 .aim-handle-icon,
 .registered-pin-icon {

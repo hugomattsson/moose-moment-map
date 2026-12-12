@@ -30,7 +30,10 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## App architecture
-- Keep Leaflet imports in the lazily loaded MapDashboard behind ClientOnly; Leaflet requires browser globals.
+- Keep MapLibre and react-map-gl/maplibre imports in lazy browser maps behind ClientOnly; configure its Vite worker URL before map creation and use the keyless OpenFreeMap Liberty style.
+- Render geographic overlays as GeoJSON sources/layers, with accessible event and draggable observer markers; retain the existing calculation worker and rotate the drive camera with travel heading.
+- Use the MapGeoJSON wrappers for Source and Layer so editor data-* annotations never enter MapLibre's validated style objects.
+- Keep the web app under web/ and delegate root lifecycle scripts there; this preserves the external backend layout while letting the preview run the existing Vite configuration.
 - Read public sightings with a publishable-key server function and explicit safe projections; never expose camera ingest tokens.
 - Keep recent sightings in TanStack Query and invalidate through a cleaned-up, debounced realtime subscription; expiry is derived from timestamps.
 - Keep installability manifest-only without service workers because offline use is not required.

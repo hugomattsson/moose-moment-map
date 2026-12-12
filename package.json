@@ -1,0 +1,15 @@
+{
+  "name": "moose-alert-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "dev": "cd web && oj dev",
+    "build": "cd web && vite build",
+    "build:dev": "cd web && vite build --mode development",
+    "test": "cd web && vitest run",
+    "lint": "cd web && eslint ."
+  }
+}

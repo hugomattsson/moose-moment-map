@@ -32,3 +32,12 @@
 ## Silent browser sessions
 - [x] Remove visible account screens and use one silent session provider.
 - [x] Verify fresh-browser quick/photo reports, independent event confirmation, camera isolation, and retry without losing details.
+
+## MapLibre migration
+- [x] Replace live and observer maps with OpenFreeMap Liberty, preserving worker and reporting logic.
+- [x] Verify vector layers, gestures, heading-following drive mode, editable observer position, and incoming satellite calibration map.
+- [x] Remove Leaflet dependencies and update architecture rules.
+- [x] Answer MegaDetector hosting question: existing Python inference needs separate hosting; detector changes were not requested.
+
+- [x] Found and opened the MooseWall workspace project read-only.
+- [x] Adapt the map migration to the incoming web/ repository layout and restore preview.

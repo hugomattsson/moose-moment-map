@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import L from "leaflet";
+import Map, { Marker, NavigationControl, type MapRef } from "react-map-gl/maplibre";
+import * as turf from "@turf/turf";
+import { Source, Layer } from "../MapGeoJSON";
+import { mapLibrary, OPEN_MAP_STYLE, mapColors } from "../maplibre-config";
 import { Crosshair, Layers, LocateFixed, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CameraNode } from "@/types/camera";
@@ -27,73 +30,6 @@ interface SatelliteFovMapProps {
   onTogglePinDropMode: () => void;
 }
 
-function makeCameraPinIcon(headingDeg: number): L.DivIcon {
-  return L.divIcon({
-    className: "camera-pin-icon",
-    iconSize: [36, 36],
-    iconAnchor: [18, 18],
-    html: `
-      <div style="
-        width: 36px; height: 36px;
-        display: flex; align-items: center; justify-content: center;
-        position: relative;
-        filter: drop-shadow(0 2px 6px rgba(0,0,0,0.55));
-      ">
-        <div style="
-          width: 28px; height: 28px; border-radius: 9999px;
-          background: #10b981; border: 2.5px solid #ffffff;
-          display: flex; align-items: center; justify-content: center;
-          transform: rotate(${headingDeg}deg);
-          transition: transform 60ms linear;
-        ">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <path d="M12 3L19 19L12 15.5L5 19L12 3Z" fill="#022c22"/>
-          </svg>
-        </div>
-      </div>
-    `,
-  });
-}
-
-function makeAimHandleIcon(): L.DivIcon {
-  return L.divIcon({
-    className: "aim-handle-icon",
-    iconSize: [26, 26],
-    iconAnchor: [13, 13],
-    html: `
-      <div title="Drag to rotate heading & adjust range" style="
-        width: 26px; height: 26px; border-radius: 9999px;
-        background: rgba(16, 185, 129, 0.96);
-        border: 2.5px solid #ffffff;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.5);
-        display: flex; align-items: center; justify-content: center;
-        cursor: grab;
-      ">
-        <div style="width: 6px; height: 6px; border-radius: 9999px; background: #022c22;"></div>
-      </div>
-    `,
-  });
-}
-
-function makeRegisteredPinIcon(label: string): L.DivIcon {
-  const safe = label.replace(/[<>&"]/g, "");
-  return L.divIcon({
-    className: "registered-pin-icon",
-    iconSize: [22, 22],
-    iconAnchor: [11, 11],
-    html: `
-      <div title="${safe}" style="
-        width: 20px; height: 20px; border-radius: 9999px;
-        background: #0ea5e9; border: 2px solid #ffffff;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.5);
-        display: flex; align-items: center; justify-content: center;
-      ">
-        <div style="width: 6px; height: 6px; border-radius: 9999px; background: #082f49;"></div>
-      </div>
-    `,
-  });
-}
-
 export const SatelliteFovMap: React.FC<SatelliteFovMapProps> = ({
   lat,
   lng,
@@ -110,274 +46,36 @@ export const SatelliteFovMap: React.FC<SatelliteFovMapProps> = ({
   onSelectRegisteredCamera,
   onTogglePinDropMode,
 }) => {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<L.Map | null>(null);
-  const labelsLayerRef = useRef<L.LayerGroup | null>(null);
-  const registeredLayerRef = useRef<L.LayerGroup | null>(null);
-  const draftMarkerRef = useRef<L.Marker | null>(null);
-  const aimMarkerRef = useRef<L.Marker | null>(null);
-  const draftConeRef = useRef<L.Polygon | null>(null);
-  const draftRayRef = useRef<L.Polyline | null>(null);
-
+  const mapRef = useRef<MapRef>(null);
   const [showRoadsOverlay, setShowRoadsOverlay] = useState(true);
-
-  const stateRef = useRef({
-    lat,
-    lng,
-    headingDeg,
-    fovDeg,
-    rangeM,
-    pinDropMode,
-    onPositionChange,
-    onHeadingRangeChange,
-    onSelectRegisteredCamera,
-  });
-  stateRef.current = {
-    lat,
-    lng,
-    headingDeg,
-    fovDeg,
-    rangeM,
-    pinDropMode,
-    onPositionChange,
-    onHeadingRangeChange,
-    onSelectRegisteredCamera,
+  const [ready,setReady] = useState(false);
+  const baseLayers = useRef<string[]>([]);
+  const [firstBaseLayer,setFirstBaseLayer] = useState<string|null>(null);
+  const aimTip = destinationPoint(lat,lng,headingDeg,rangeM);
+  const polygon = (pLat:number,pLng:number,heading:number,fov:number,range:number) => {
+    const ring = buildFovConeLatLngs(pLat,pLng,heading,fov,range).map(p=>[p[1],p[0]]);
+    if(ring.length && JSON.stringify(ring[0])!==JSON.stringify(ring[ring.length-1]))ring.push(ring[0]!);
+    return turf.polygon([ring]);
   };
-
-  // Initialize Leaflet map once
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el || mapRef.current) return;
-
-    const map = L.map(el, {
-      center: [lat, lng],
-      zoom: 17,
-      maxZoom: 19,
-      zoomControl: true,
-    });
-
-    // Zero-API-key Esri World Imagery satellite tiles
-    L.tileLayer(
-      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-      {
-        maxZoom: 19,
-        maxNativeZoom: 18,
-        attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics",
-      },
-    ).addTo(map);
-
-    // Optional roads + place labels overlay so homeowners clearly see nearby roads
-    const roadsOverlay = L.layerGroup([
-      L.tileLayer(
-        "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
-        { maxZoom: 19, maxNativeZoom: 18, opacity: 0.72 },
-      ),
-      L.tileLayer(
-        "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
-        { maxZoom: 19, maxNativeZoom: 18, opacity: 0.75 },
-      ),
-    ]).addTo(map);
-    labelsLayerRef.current = roadsOverlay;
-
-    const regLayer = L.layerGroup().addTo(map);
-    registeredLayerRef.current = regLayer;
-
-    // Draft FOV cone polygon
-    const cone = L.polygon(
-      buildFovConeLatLngs(lat, lng, headingDeg, fovDeg, rangeM),
-      {
-        color: "#34d399",
-        weight: 2,
-        fillColor: "#10b981",
-        fillOpacity: 0.3,
-        interactive: false,
-      },
-    ).addTo(map);
-    draftConeRef.current = cone;
-
-    // Centerline ray from pin to aim handle
-    const aimTip = destinationPoint(lat, lng, headingDeg, rangeM);
-    const ray = L.polyline([[lat, lng], aimTip], {
-      color: "#a7f3d0",
-      weight: 1.75,
-      dashArray: "5 5",
-      opacity: 0.95,
-      interactive: false,
-    }).addTo(map);
-    draftRayRef.current = ray;
-
-    // Draggable camera pin
-    const camMarker = L.marker([lat, lng], {
-      draggable: true,
-      icon: makeCameraPinIcon(headingDeg),
-      zIndexOffset: 500,
-    }).addTo(map);
-    camMarker.bindTooltip("Drag to reposition camera", {
-      direction: "top",
-      offset: [0, -16],
-    });
-    camMarker.on("drag", () => {
-      const pos = camMarker.getLatLng();
-      const s = stateRef.current;
-      cone.setLatLngs(
-        buildFovConeLatLngs(pos.lat, pos.lng, s.headingDeg, s.fovDeg, s.rangeM),
-      );
-      const newTip = destinationPoint(pos.lat, pos.lng, s.headingDeg, s.rangeM);
-      ray.setLatLngs([[pos.lat, pos.lng], newTip]);
-      aimMarker.setLatLng(newTip);
-    });
-    camMarker.on("dragend", () => {
-      const pos = camMarker.getLatLng();
-      stateRef.current.onPositionChange(
-        Math.round(pos.lat * 1e7) / 1e7,
-        Math.round(pos.lng * 1e7) / 1e7,
-      );
-    });
-    draftMarkerRef.current = camMarker;
-
-    // Draggable aim handle at the tip of the FOV cone (rotates heading + scales range)
-    const aimMarker = L.marker(aimTip, {
-      draggable: true,
-      icon: makeAimHandleIcon(),
-      zIndexOffset: 600,
-    }).addTo(map);
-    aimMarker.bindTooltip("Drag to rotate direction & range", {
-      direction: "top",
-      offset: [0, -14],
-    });
-    aimMarker.on("drag", () => {
-      const handlePos = aimMarker.getLatLng();
-      const s = stateRef.current;
-      const { bearingDeg, distanceM } = bearingAndDistance(
-        s.lat,
-        s.lng,
-        handlePos.lat,
-        handlePos.lng,
-      );
-      const clampedRange = Math.max(10, Math.min(150, Math.round(distanceM)));
-      cone.setLatLngs(
-        buildFovConeLatLngs(s.lat, s.lng, bearingDeg, s.fovDeg, clampedRange),
-      );
-      const snappedTip = destinationPoint(s.lat, s.lng, bearingDeg, clampedRange);
-      ray.setLatLngs([[s.lat, s.lng], snappedTip]);
-      camMarker.setIcon(makeCameraPinIcon(bearingDeg));
-      stateRef.current.onHeadingRangeChange(Math.round(bearingDeg), clampedRange);
-    });
-    aimMarkerRef.current = aimMarker;
-
-    // Map click places pin when pin-drop mode is enabled
-    map.on("click", (e: L.LeafletMouseEvent) => {
-      if (!stateRef.current.pinDropMode) return;
-      stateRef.current.onPositionChange(
-        Math.round(e.latlng.lat * 1e7) / 1e7,
-        Math.round(e.latlng.lng * 1e7) / 1e7,
-      );
-    });
-
-    const resizeObserver = new ResizeObserver(() => {
-      map.invalidateSize();
-    });
-    resizeObserver.observe(el);
-
-    mapRef.current = map;
-
-    return () => {
-      resizeObserver.disconnect();
-      map.remove();
-      mapRef.current = null;
-    };
-  }, []);
-
-  // Toggle roads overlay layer
-  useEffect(() => {
-    const map = mapRef.current;
-    const layer = labelsLayerRef.current;
-    if (!map || !layer) return;
-    if (showRoadsOverlay) {
-      if (!map.hasLayer(layer)) layer.addTo(map);
-    } else {
-      if (map.hasLayer(layer)) map.removeLayer(layer);
-    }
-  }, [showRoadsOverlay]);
-
-  // Update cursor when in pin-drop mode
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    el.style.cursor = pinDropMode ? "crosshair" : "";
-  }, [pinDropMode]);
-
-  // Sync draft pin, cone, ray, and aim handle whenever props change
-  useEffect(() => {
-    const marker = draftMarkerRef.current;
-    const aim = aimMarkerRef.current;
-    const cone = draftConeRef.current;
-    const ray = draftRayRef.current;
-    if (!marker || !aim || !cone || !ray) return;
-
-    marker.setLatLng([lat, lng]);
-    marker.setIcon(makeCameraPinIcon(headingDeg));
-
-    const conePts = buildFovConeLatLngs(lat, lng, headingDeg, fovDeg, rangeM);
-    cone.setLatLngs(conePts);
-
-    const tip = destinationPoint(lat, lng, headingDeg, rangeM);
-    ray.setLatLngs([[lat, lng], tip]);
-    aim.setLatLng(tip);
-  }, [lat, lng, headingDeg, fovDeg, rangeM]);
-
-  // Fly map smoothly when EXIF GPS, Geolocation, or Recenter triggers flyToToken
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || flyToToken === 0) return;
-    map.flyTo([lat, lng], Math.max(map.getZoom(), 17), { duration: 0.7 });
-  }, [flyToToken]);
-
-  // Render already-registered cameras on the same satellite view
-  useEffect(() => {
-    const layer = registeredLayerRef.current;
-    if (!layer) return;
-    layer.clearLayers();
-
-    for (const cam of registeredCameras) {
-      if (editingCameraId && cam.id === editingCameraId) continue;
-
-      const cone = L.polygon(
-        buildFovConeLatLngs(cam.lat, cam.lng, cam.heading_deg, cam.fov_deg, cam.range_m),
-        {
-          color: "#38bdf8",
-          weight: 1.5,
-          fillColor: "#0ea5e9",
-          fillOpacity: 0.22,
-          dashArray: "4 3",
-        },
-      );
-      cone.bindTooltip(
-        `<strong>${cam.label}</strong> (${cam.id})<br/>${Math.round(cam.heading_deg)}° · ${cam.fov_deg}° FOV · ${cam.range_m}m`,
-        { sticky: true },
-      );
-      cone.on("click", () => stateRef.current.onSelectRegisteredCamera?.(cam));
-      cone.addTo(layer);
-
-      const pin = L.marker([cam.lat, cam.lng], {
-        icon: makeRegisteredPinIcon(cam.label),
-      });
-      pin.bindTooltip(`${cam.label} (${cam.id}) — click to edit`, {
-        direction: "top",
-        offset: [0, -10],
-      });
-      pin.on("click", () => stateRef.current.onSelectRegisteredCamera?.(cam));
-      pin.addTo(layer);
-    }
-  }, [registeredCameras, editingCameraId]);
-
-  const handleRecenter = () => {
-    mapRef.current?.flyTo([lat, lng], 17, { duration: 0.5 });
-  };
-
+  const draft = polygon(lat,lng,headingDeg,fovDeg,rangeM);
+  const ray = turf.lineString([[lng,lat],[aimTip[1],aimTip[0]]]);
+  const registered = turf.featureCollection(registeredCameras.filter(c=>c.id!==editingCameraId).map(c=>({...polygon(c.lat,c.lng,c.heading_deg,c.fov_deg,c.range_m),properties:{id:c.id}})));
+  useEffect(()=>{if(flyToToken>0)mapRef.current?.flyTo({center:[lng,lat],zoom:Math.max(mapRef.current.getZoom(),17),duration:700});},[flyToToken,ready]);
+  useEffect(()=>{for(const id of baseLayers.current)mapRef.current?.getMap().setLayoutProperty(id,'visibility',showRoadsOverlay?'visible':'none');},[showRoadsOverlay,ready]);
+  const handleRecenter=()=>mapRef.current?.flyTo({center:[lng,lat],zoom:17,duration:500});
+  const changeAim=(pLat:number,pLng:number)=>{const {bearingDeg,distanceM}=bearingAndDistance(lat,lng,pLat,pLng);onHeadingRangeChange(Math.round(bearingDeg),Math.max(10,Math.min(150,Math.round(distanceM))));};
   return (
     <div className="satellite-fov-map isolate relative h-full min-h-[460px] w-full overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-      <div ref={containerRef} className="h-full min-h-[460px] w-full" />
+            <div className="h-full min-h-[460px] w-full"><Map ref={mapRef} mapLib={mapLibrary} mapStyle={OPEN_MAP_STYLE} initialViewState={{longitude:lng,latitude:lat,zoom:17}} style={{minHeight:460}} cursor={pinDropMode?'crosshair':'grab'} interactiveLayerIds={['registered-cones-fill']} onLoad={e=>{const layers=e.target.getStyle().layers.filter(l=>l.type!=='background'&&!l.id.startsWith('draft-')&&!l.id.startsWith('registered-')&&!l.id.startsWith('satellite-'));baseLayers.current=layers.map(l=>l.id);setFirstBaseLayer(layers[0]?.id??null);e.target.scrollZoom.setWheelZoomRate(1/450);e.target.scrollZoom.setZoomRate(1/100);setReady(true);}} onClick={e=>{const id=e.features?.[0]?.properties?.['id'];const camera=registeredCameras.find(c=>c.id===id);if(camera)onSelectRegisteredCamera?.(camera);else if(pinDropMode)onPositionChange(Math.round(e.lngLat.lat*1e7)/1e7,Math.round(e.lngLat.lng*1e7)/1e7);}}>
+        <NavigationControl position="top-left" visualizePitch/>
+        {firstBaseLayer&&<Source id="satellite-imagery" type="raster" tiles={['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']} tileSize={256} attribution="Imagery © Esri, Maxar, Earthstar Geographics"><Layer id="satellite-imagery-layer" type="raster" beforeId={firstBaseLayer}/></Source>}
+        <Source id="draft-camera-fov" type="geojson" data={draft}><Layer id="draft-camera-fill" type="fill" paint={{'fill-color':mapColors.forest,'fill-opacity':.3}}/><Layer id="draft-camera-line" type="line" paint={{'line-color':mapColors.forest,'line-width':2}}/></Source>
+        <Source id="draft-camera-ray" type="geojson" data={ray}><Layer id="draft-camera-ray-line" type="line" paint={{'line-color':mapColors.paper,'line-width':1.75,'line-dasharray':[5,5]}}/></Source>
+        <Source id="registered-camera-fovs" type="geojson" data={registered}><Layer id="registered-cones-fill" type="fill" paint={{'fill-color':mapColors.location,'fill-opacity':.22}}/><Layer id="registered-cones-line" type="line" paint={{'line-color':mapColors.location,'line-width':1.5,'line-dasharray':[4,3]}}/></Source>
+        <Marker longitude={lng} latitude={lat} draggable rotation={headingDeg} rotationAlignment="map" onDragEnd={e=>onPositionChange(Math.round(e.lngLat.lat*1e7)/1e7,Math.round(e.lngLat.lng*1e7)/1e7)}><span className="driver-dot camera-pin-icon" title="Drag to reposition camera" style={{display:'grid',placeItems:'center',background:mapColors.forest,color:mapColors.paper}}>↑</span></Marker>
+        <Marker longitude={aimTip[1]} latitude={aimTip[0]} draggable onDrag={e=>changeAim(e.lngLat.lat,e.lngLat.lng)}><span className="driver-dot aim-handle-icon" title="Drag to rotate direction & range" style={{display:'block',cursor:'grab'}}>•</span></Marker>
+        {registeredCameras.filter(c=>c.id!==editingCameraId).map(c=><Marker key={c.id} longitude={c.lng} latitude={c.lat}><button className="driver-dot registered-pin-icon" aria-label={`Edit camera ${c.label}`} title={`${c.label} (${c.id}) — click to edit`} onClick={e=>{e.stopPropagation();onSelectRegisteredCamera?.(c);}}/></Marker>)}
+      </Map></div>
 
       {/* Top-right Map Toolbar */}
       <div className="pointer-events-auto absolute right-3 top-3 z-[1000] flex flex-col gap-2">

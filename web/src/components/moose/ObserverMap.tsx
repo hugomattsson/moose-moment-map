@@ -1,27 +1,16 @@
-import L from 'leaflet';
 import { useEffect, useRef } from 'react';
+import Map, { Marker, NavigationControl, type MapRef } from 'react-map-gl/maplibre';
+import { Source, Layer } from './MapGeoJSON';
+import { headingCone } from '@/lib/map-layers';
+import { mapLibrary, OPEN_MAP_STYLE, mapColors } from './maplibre-config';
 import type { Observer } from '@/lib/report-capture';
 export default function ObserverMap({ observer, bearing, onChange, fov = 50, range = 100 }: { fov?: number; range?: number; observer: Observer | null; bearing: number | null; onChange: (p: Observer) => void }) {
-  const el = useRef<HTMLDivElement>(null); const map = useRef<L.Map | null>(null); const marker = useRef<L.Marker | null>(null); const cone = useRef<L.Polygon | null>(null); const update = useRef(onChange); update.current = onChange;
-  useEffect(() => {
-    if (!el.current) return;
-    const instance = L.map(el.current, { scrollWheelZoom: true, wheelPxPerZoomLevel: 120 }).setView(observer ? [observer.lat, observer.lng] : [59.37, 18.03], observer ? 16 : 9);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19 }).addTo(instance);
-    const dot = L.marker(observer ? [observer.lat, observer.lng] : instance.getCenter(), { draggable: true, opacity: observer ? 1 : 0, icon: L.divIcon({ className: 'observer-marker', html: '<span></span>', iconSize: [24,24], iconAnchor: [12,12] }), title: 'Observer position — drag to adjust' }).addTo(instance);
-    dot.on('dragend', () => { const p = dot.getLatLng(); update.current({ lat: p.lat, lng: p.lng, accuracy: null }); });
-    instance.on('click', e => update.current({ lat: e.latlng.lat, lng: e.latlng.lng, accuracy: null }));
-    marker.current = dot; map.current = instance;
-    const resize = new ResizeObserver(() => instance.invalidateSize()); resize.observe(el.current);
-    return () => { resize.disconnect(); instance.remove(); };
-  }, []);
-  useEffect(() => {
-    if (!map.current || !marker.current || !observer) return;
-    const point: L.LatLngTuple = [observer.lat,observer.lng]; marker.current.setLatLng(point).setOpacity(1); map.current.panTo(point);
-    cone.current?.remove();
-    if (bearing === null) return;
-    const points: L.LatLngTuple[] = [point];
-    for (let angle = bearing - fov/2; angle <= bearing + fov/2; angle += 5) { const rad = angle * Math.PI / 180; points.push([observer.lat + Math.cos(rad) * range / 111320, observer.lng + Math.sin(rad) * range / (111320 * Math.cos(observer.lat * Math.PI / 180))]); }
-    cone.current = L.polygon(points, { color: 'var(--primary)', fillColor: 'var(--primary)', fillOpacity: 0.2, weight: 1 }).addTo(map.current);
-  }, [observer,bearing,fov,range]);
-  return <div ref={el} className="observer-map" data-testid="observer-map" aria-label="Observer position map"/>;
+  const map = useRef<MapRef>(null);
+  useEffect(() => { if (observer) map.current?.easeTo({ center: [observer.lng, observer.lat], duration: 350 }); }, [observer?.lat, observer?.lng]);
+  const cone = observer ? headingCone([observer.lng, observer.lat], bearing, range, fov) : headingCone([0, 0], null);
+  return <div className="observer-map" data-testid="observer-map" aria-label="Observer position map"><Map ref={map} mapLib={mapLibrary} mapStyle={OPEN_MAP_STYLE} initialViewState={{ longitude: observer?.lng ?? 18.03, latitude: observer?.lat ?? 59.37, zoom: observer ? 16 : 9 }} onLoad={e=>{e.target.scrollZoom.setWheelZoomRate(1/450);e.target.scrollZoom.setZoomRate(1/100);}} onClick={e=>onChange({lat:e.lngLat.lat,lng:e.lngLat.lng,accuracy:null})}>
+    <NavigationControl position="top-left" visualizePitch/>
+    <Source id="observer-cone" type="geojson" data={cone}><Layer id="observer-cone-fill" type="fill" paint={{'fill-color':mapColors.forest,'fill-opacity':.2}}/><Layer id="observer-cone-line" type="line" paint={{'line-color':mapColors.forest,'line-width':1}}/></Source>
+    {observer&&<Marker longitude={observer.lng} latitude={observer.lat} draggable onDragEnd={e=>onChange({lat:e.lngLat.lat,lng:e.lngLat.lng,accuracy:null})}><div className="observer-marker" title="Observer position — drag to adjust"><span/></div></Marker>}
+  </Map></div>;
 }

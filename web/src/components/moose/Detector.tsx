@@ -1034,7 +1034,7 @@ export default function Detector() {
                 {[
                   ['MDV6b-yolov9c.pt', 'Accurate'],
                   ['MDV6-yolov10n.pt', 'Fast'],
-                ].map(([val, title]) => (
+                ].map(([val, title]) => val ? (
                   <button
                     key={val}
                     type="button"
@@ -1054,7 +1054,7 @@ export default function Detector() {
                   >
                     {title}
                   </button>
-                ))}
+                ) : null)}
               </div>
 
               <div className="mb-3">
