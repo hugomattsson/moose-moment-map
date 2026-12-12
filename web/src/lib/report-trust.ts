@@ -11,4 +11,4 @@ export function trustScore(input:{aiConfidence:number|null;moosePresent:boolean|
  return Math.max(0,score);
 }
 export function roundPrivatePosition(lat:number,lng:number){const roundedLat=Math.round(lat*111320/500)*500/111320;const scale=111320*Math.max(.05,Math.cos(roundedLat*Math.PI/180));return {lat:roundedLat,lng:Math.round(lng*scale/500)*500/scale};}
-export function publicPhotoAllowed(r:{camera_id:string|null;verification_status:string;people_visible:boolean|null;plates_visible:boolean|null}){return r.camera_id===null&&r.verification_status==='verified'&&r.people_visible===false&&r.plates_visible===false;}
+export function publicPhotoAllowed(r:{camera_id:string|null;road_camera_id?:string|null;verification_status:string;people_visible:boolean|null;plates_visible:boolean|null}){return r.camera_id===null&&(r.road_camera_id!=null||(r.verification_status==='verified'&&r.people_visible===false&&r.plates_visible===false));}

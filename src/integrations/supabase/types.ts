@@ -180,6 +180,7 @@ export type Database = {
           plates_visible: boolean | null
           position_source: string
           reporter_id: string | null
+          road_camera_id: string | null
           source: string
           status: string
           subject: string
@@ -213,6 +214,7 @@ export type Database = {
           plates_visible?: boolean | null
           position_source?: string
           reporter_id?: string | null
+          road_camera_id?: string | null
           source?: string
           status?: string
           subject?: string
@@ -244,6 +246,7 @@ export type Database = {
           plates_visible?: boolean | null
           position_source?: string
           reporter_id?: string | null
+          road_camera_id?: string | null
           source?: string
           status?: string
           subject?: string
@@ -266,7 +269,134 @@ export type Database = {
             referencedRelation: "reports"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "reports_road_camera_id_fkey"
+            columns: ["road_camera_id"]
+            isOneToOne: false
+            referencedRelation: "road_cameras"
+            referencedColumns: ["id"]
+          },
         ]
+      }
+      road_camera_feed_state: {
+        Row: {
+          fetched_at: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          fetched_at: string
+          id: string
+        }
+        Update: {
+          fetched_at?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      road_camera_job_state: {
+        Row: {
+          id: string
+          last_run_at: string | null
+          lease_token: string | null
+          lease_until: string | null
+          pause_reason: string | null
+          resume_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          last_run_at?: string | null
+          lease_token?: string | null
+          lease_until?: string | null
+          pause_reason?: string | null
+          resume_at?: string | null
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          last_run_at?: string | null
+          lease_token?: string | null
+          lease_until?: string | null
+          pause_reason?: string | null
+          resume_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      road_cameras: {
+        Row: {
+          active: boolean
+          ai_attempt_photo_time: string | null
+          bearing_deg: number | null
+          created_at: string
+          fetched_at: string
+          id: string
+          image_path: string | null
+          image_photo_time: string | null
+          last_ai_checked_at: string | null
+          last_ai_confidence: number | null
+          last_ai_species: string | null
+          last_ai_status: string | null
+          last_ai_wildlife_present: boolean | null
+          last_job_seen_at: string | null
+          lat: number
+          lng: number
+          name: string
+          photo_time: string | null
+          photo_url: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          ai_attempt_photo_time?: string | null
+          bearing_deg?: number | null
+          created_at?: string
+          fetched_at?: string
+          id: string
+          image_path?: string | null
+          image_photo_time?: string | null
+          last_ai_checked_at?: string | null
+          last_ai_confidence?: number | null
+          last_ai_species?: string | null
+          last_ai_status?: string | null
+          last_ai_wildlife_present?: boolean | null
+          last_job_seen_at?: string | null
+          lat: number
+          lng: number
+          name: string
+          photo_time?: string | null
+          photo_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          ai_attempt_photo_time?: string | null
+          bearing_deg?: number | null
+          created_at?: string
+          fetched_at?: string
+          id?: string
+          image_path?: string | null
+          image_photo_time?: string | null
+          last_ai_checked_at?: string | null
+          last_ai_confidence?: number | null
+          last_ai_species?: string | null
+          last_ai_status?: string | null
+          last_ai_wildlife_present?: boolean | null
+          last_job_seen_at?: string | null
+          lat?: number
+          lng?: number
+          name?: string
+          photo_time?: string | null
+          photo_url?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
@@ -296,6 +426,11 @@ export type Database = {
         Args: { _area_key: string; _claimed_at: string }
         Returns: boolean
       }
+      claim_road_camera_ai_job: {
+        Args: { _now: string; _token: string }
+        Returns: boolean
+      }
+      claim_road_camera_feed: { Args: { _now: string }; Returns: boolean }
       has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
       report_trust: {
         Args: {

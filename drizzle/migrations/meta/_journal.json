@@ -8,6 +8,20 @@
       "when": 1797084742706,
       "tag": "0000_cache_historic_moose_observations",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797085748557,
+      "tag": "0001_add_trafikverket_road_cameras",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797085840252,
+      "tag": "0002_allow_attributed_road_camera_thumbnails",
+      "breakpoints": true
     }
   ]
 }
